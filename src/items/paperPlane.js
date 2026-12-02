@@ -12,6 +12,11 @@ const OUTLINE = 0x2b2b35;
 export const paperPlane = {
   name: 'Paper plane',
 
+  /** Fluttery paper whoosh for the whole flight. */
+  throwSound(seconds) {
+    sfx.paperWhoosh(seconds);
+  },
+
   /** Drawn with the nose at (0,0), pointing right. */
   create(scene) {
     const g = scene.add.graphics();

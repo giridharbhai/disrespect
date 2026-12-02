@@ -80,6 +80,64 @@ export const sfx = {
     if (!ready()) return;
     noise('bandpass', 400, 1800, 0.28, 0.35, { attack: 0.08, q: 2 });
   },
+  /** Paper plane in flight: an airy whoosh that flutters like paper, lasting the whole flight. */
+  paperWhoosh(seconds = 0.5) {
+    if (!ready()) return;
+    const start = ctx.currentTime;
+    const dur = Math.max(0.3, seconds);
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.5;
+    f.frequency.setValueAtTime(700, start);
+    f.frequency.exponentialRampToValueAtTime(2600, start + dur * 0.4);
+    f.frequency.exponentialRampToValueAtTime(900, start + dur);
+    const env = envelope(start, dur, 0.5, dur * 0.3);
+    // Flutter: the volume wobbles quickly, like paper flapping in the air.
+    const flutter = ctx.createGain();
+    flutter.gain.value = 0.6;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 22;
+    const depth = ctx.createGain();
+    depth.gain.value = 0.4;
+    lfo.connect(depth);
+    depth.connect(flutter.gain);
+    src.connect(f);
+    f.connect(flutter);
+    flutter.connect(env);
+    src.start(start);
+    lfo.start(start);
+    src.stop(start + dur + 0.05);
+    lfo.stop(start + dur + 0.05);
+  },
+  /** Banana peel hit: a twangy cartoon string pluck ("bwoing"). */
+  pluck() {
+    if (!ready()) return;
+    const start = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(330, start);
+    o.frequency.exponentialRampToValueAtTime(220, start + 0.5); // the twang bends down
+    const vib = ctx.createOscillator(); // wobble
+    vib.frequency.value = 9;
+    const vibDepth = ctx.createGain();
+    vibDepth.gain.value = 6;
+    vib.connect(vibDepth);
+    vibDepth.connect(o.frequency);
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = 6;
+    f.frequency.setValueAtTime(4000, start);
+    f.frequency.exponentialRampToValueAtTime(300, start + 0.5);
+    o.connect(f);
+    f.connect(envelope(start, 0.6, 0.5, 0.004));
+    o.start(start);
+    vib.start(start);
+    o.stop(start + 0.65);
+    vib.stop(start + 0.65);
+  },
   poke() {
     if (!ready()) return;
     tone('square', 900, 1500, 0.06, 0.15);
@@ -95,12 +153,16 @@ export const sfx = {
     tone('sine', 170, 55, 0.2, 0.7);
     noise('lowpass', 600, 200, 0.08, 0.3);
   },
+  /** Water balloon: a wet SPLOOSH (pop, thump, big splash, then droplets). */
   splash() {
     if (!ready()) return;
-    noise('lowpass', 4000, 300, 0.55, 0.6);
-    for (let i = 0; i < 5; i++) {
-      const f = 700 + Math.random() * 900;
-      tone('sine', f, f * 1.6, 0.05, 0.15, { delay: 0.06 + i * 0.06 + Math.random() * 0.03 });
+    tone('triangle', 1400, 500, 0.04, 0.35); // the balloon popping
+    tone('sine', 220, 70, 0.25, 0.6); // the wet thump
+    noise('lowpass', 6000, 250, 0.8, 0.8, { attack: 0.01 }); // the big splash
+    noise('bandpass', 2500, 900, 0.5, 0.25, { delay: 0.05, q: 3 });
+    for (let i = 0; i < 9; i++) {
+      const f = 600 + Math.random() * 1100;
+      tone('sine', f, f * 1.8, 0.05, 0.18, { delay: 0.12 + i * 0.07 + Math.random() * 0.04 }); // drips
     }
   },
   squeak() {

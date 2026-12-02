@@ -54,6 +54,7 @@ export const bananaPeel = {
 
   onHit(scene, avatar, peel, hit, { power }) {
     if (hit.zone === 'body') {
+      sfx.pluck();
       sfx.thud();
       avatar.flinch();
       dropToFeet(scene, avatar, peel);
@@ -65,7 +66,7 @@ export const bananaPeel = {
     peel.setScale(1.5);
     avatar.stickToHead(peel, { x: 10, y: -172 });
     avatar.lookUp(1600);
-    sfx.squeak();
+    sfx.pluck();
     avatar.say('bananaHat');
     scene.time.delayedCall(1800, () => {
       avatar.unstickFromHead(peel);

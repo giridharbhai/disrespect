@@ -137,7 +137,9 @@ export class Thrower {
     const duration = Phaser.Math.Clamp(700 - speed * 70, 280, 600);
     const power = Phaser.Math.Clamp(speed / 2, 0.5, 4); // for bigger reactions on hard throws
     const heading = Math.atan2(dir.y, dir.x);
-    sfx.whoosh();
+    // Each item can have its own throw sound; the rest get the plain whoosh.
+    if (this.item.throwSound) this.item.throwSound(duration / 1000);
+    else sfx.whoosh();
 
     this.scene.tweens.addCounter({
       from: 0,
