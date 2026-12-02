@@ -11,7 +11,8 @@ const CANCEL_GAP = 80; // ms between stopping the old line and starting the new 
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 // Dev only: ?voicedebug shows a diagnostics label. Declared up here because loadVoices() runs right away.
-const DEBUG = import.meta.env.DEV && typeof location !== 'undefined' && location.search.includes('voicedebug');
+// Works on the published site too (add ?voicedebug to the address), to check which voice is used.
+const DEBUG = typeof location !== 'undefined' && location.search.includes('voicedebug');
 let candidates = []; // best-sounding first
 const broken = new Set(); // voices that reported an error on this device
 let latest = 0; // id of the most recent line
@@ -30,7 +31,10 @@ function score(v) {
   return s;
 }
 
+let seenVoices = 0; // how many voices the browser had at the last load
+
 function loadVoices() {
+  seenVoices = synth.getVoices().length;
   candidates = synth.getVoices().filter((v) => /^en/i.test(v.lang));
   candidates.sort((a, b) => score(b) - score(a));
   diag({ event: 'voices loaded' });
@@ -54,6 +58,9 @@ export function genderOf(v) {
  * the device default is used for women (on phones the default is usually female).
  */
 function currentVoice(gender = 'male') {
+  // The browser fills its voice list a moment after the page starts. If the game spoke
+  // before that, the list was empty and the robotic default voice got used: look again.
+  if (synth.getVoices().length !== seenVoices) loadVoices();
   const ok = candidates.filter((v) => !broken.has(v.voiceURI) && genderOf(v) !== (gender === 'male' ? 'female' : 'male'));
   const known = ok.find((v) => genderOf(v) === gender);
   if (known) return known;
