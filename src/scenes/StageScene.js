@@ -1,0 +1,126 @@
+import Phaser from 'phaser';
+import { Avatar } from '../avatar/Avatar.js';
+import { DEFAULT_LOOK, randomLook } from '../avatar/look.js';
+import { Thrower } from '../throw/Thrower.js';
+import { ItemPicker } from '../ui/ItemPicker.js';
+import { paperPlane } from '../items/paperPlane.js';
+import { waterBalloon } from '../items/waterBalloon.js';
+import { bananaPeel } from '../items/bananaPeel.js';
+import { initSound } from '../fx/sound.js';
+import { StartScreen, started } from '../ui/StartScreen.js';
+import { makeButton } from '../ui/Button.js';
+import { HealthBar } from '../ui/HealthBar.js';
+import { EndScreen } from '../ui/EndScreen.js';
+
+const ITEMS = [paperPlane, waterBalloon, bananaPeel];
+const HITS_TO_KO = 10; // each hit takes 10% of his health
+
+// The room where the avatar stands and gets hit.
+export class StageScene extends Phaser.Scene {
+  constructor() {
+    super('Stage');
+  }
+
+  create(data = {}) {
+    const { width, height } = this.scale;
+    initSound(this);
+
+    // Wall
+    this.add.rectangle(width / 2, height / 2, width, height, 0xf2e6c9);
+    // Floor
+    this.floorY = height * 0.78;
+    const floorY = this.floorY;
+    this.add.rectangle(width / 2, floorY + (height - floorY) / 2, width, height - floorY, 0x8a5a3b);
+    this.add.rectangle(width / 2, floorY, width, 8, 0x5e3b25);
+
+    this.add
+      .text(width / 2, 50, 'DISRESPECT', {
+        fontFamily: 'Arial Black, Arial, sans-serif',
+        fontSize: '48px',
+        color: '#2b2b35',
+      })
+      .setOrigin(0.5)
+      .setAlpha(0.25);
+
+    const devRandom = import.meta.env.DEV && location.search.includes('random');
+    const look = data.look || (devRandom ? randomLook() : DEFAULT_LOOK);
+    this.avatar = new Avatar(this, width / 2, floorY + 30, look);
+    this.thrower = new Thrower(this, this.avatar, ITEMS[0]);
+    this.picker = new ItemPicker(this, ITEMS, 1228, (item) => this.thrower.setItem(item));
+
+    // Health: every hit takes 10%. At zero he is knocked out.
+    this.hits = 0;
+    this.healthBar = new HealthBar(this, width / 2, 150, 'HEALTH');
+    this.events.on('hit', () => this.onHit());
+    // Scene events outlive a restart: remove this listener when leaving, or hits would count twice.
+    this.events.once('shutdown', () => this.events.off('hit'));
+
+    const devTest = import.meta.env.DEV && location.search.includes('autothrow');
+    // Dev only: &speed=N runs the game N times faster (keeps automated tests short).
+    const speed = import.meta.env.DEV && Number(new URLSearchParams(location.search).get('speed'));
+    if (speed) {
+      this.time.timeScale = speed;
+      this.tweens.timeScale = speed;
+    }
+    // Back to the gallery (above the K.O. screen too).
+    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Gallery'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 })
+      .setDepth(30);
+    // Edit the person you're throwing at.
+    this.personId = data.id;
+    if (this.personId)
+      makeButton(this, 640, 58, 140, 76, 'EDIT', () => this.scene.start('Creator', { id: this.personId, look: this.avatar.look }), {
+        color: 0xffd34d, textColor: '#2b2b35', fontSize: 30,
+      }).setDepth(30);
+
+    if (devTest && !data.again) this.devAutoThrow();
+    else if (started || data.again)this.time.delayedCall(400, () => this.avatar.say('greet')); // speech is already unlocked
+    else {
+      // Opened directly (dev): ask for the unlocking tap here.
+      this.thrower.enabled = false;
+      new StartScreen(() => {
+        this.avatar.say('greet');
+        this.time.delayedCall(50, () => (this.thrower.enabled = true)); // so the tap isn't read as a swipe
+      });
+    }
+  }
+
+  onHit() {
+    if (this.hits >= HITS_TO_KO) return; // already down
+    this.hits++;
+    this.healthBar.set(1 - this.hits / HITS_TO_KO);
+    this.avatar.setDamage(this.hits);
+    if (this.hits < HITS_TO_KO) return;
+
+    // Knocked out: stop throwing, let the last hit land, then down he goes.
+    this.thrower.setActive(false);
+    this.picker.setVisible(false);
+    this.time.delayedCall(350, () => this.avatar.knockOut());
+    this.time.delayedCall(2200, () => new EndScreen(this, () => this.scene.restart({ look: this.avatar.look, id: this.personId, again: true })));
+  }
+
+  // Dev only: ?autothrow=eye|head|body|miss[&item=plane|balloon|banana][&hits=N]
+  // picks the item and throws once at that spot after 1 second.
+  devAutoThrow() {
+    const params = new URLSearchParams(location.search);
+    const target = params.get('autothrow');
+    if (!target) return;
+    const index = { plane: 0, balloon: 1, banana: 2 }[params.get('item')] ?? 0;
+    // &hits=N starts him already that battered (to check damage stages quickly).
+    const pre = Number(params.get('hits')) || 0;
+    for (let i = 0; i < pre; i++) this.onHit();
+    this.picker.select(index);
+    this.thrower.setItem(ITEMS[index]);
+    this.time.delayedCall(1000, () => {
+      const head = this.avatar.head.getWorldTransformMatrix();
+      const e = this.avatar.eyes[0];
+      const points = {
+        eye: head.transformPoint(e.x, e.y),
+        head: head.transformPoint(40, -120),
+        body: this.avatar.upper.getWorldTransformMatrix().transformPoint(60, -120),
+        miss: { x: 650, y: 400 },
+      };
+      const p = points[target];
+      if (p) this.thrower.throwAt(p.x, p.y);
+    });
+  }
+}
