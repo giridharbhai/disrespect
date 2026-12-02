@@ -7,6 +7,8 @@
 const PITCH = 0.95; // 0..2
 const PITCH_WOBBLE = 0.1; // small random change per line
 const RATE = 1.05; // 0.1..10
+// Apple's speech engine (all iPhone browsers, Safari on Mac) sounds robotic with ANY pitch or speed change.
+const APPLE = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 const CANCEL_GAP = 80; // ms between stopping the old line and starting the new one (Android needs a gap)
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
@@ -14,7 +16,10 @@ const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 // Works on the published site too (add ?voicedebug to the address), to check which voice is used.
 const DEBUG = typeof location !== 'undefined' && location.search.includes('voicedebug');
 let candidates = []; // best-sounding first
-const broken = new Set(); // voices that reported an error on this device
+const broken = new Map(); // voiceURI -> time it was dropped (voices that keep failing; tried again after a while)
+const RETRY_BROKEN_MS = 60000;
+const failures = new Map(); // voiceURI -> errors in a row (one error can just be a cut-off line)
+const GIVE_UP_AFTER = 3;
 let latest = 0; // id of the most recent line
 let label = null; // dev-only diagnostics label
 const keep = []; // Chrome can garbage-collect a playing utterance (and drop it): hold on to recent ones
@@ -27,7 +32,11 @@ function score(v) {
   if (/^en[-_](US|GB)/i.test(v.lang)) s += 2;
   if (v.localService) s += 3; // stored on the device: no internet needed, more reliable
   if (/network/i.test(v.name + v.voiceURI)) s -= 4; // phone voices that need downloading
-  if (/espeak|robot|novelty|zarvox|bad news|bells|whisper/i.test(v.name)) s -= 20;
+  if (/espeak|robot|novelty/i.test(v.name)) s -= 20;
+  // Apple's joke and retro voices: deliberately robotic, never use them.
+  if (/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(v.name)) s -= 20;
+  // Apple's better-sounding built-in voices.
+  if (/\b(daniel|arthur|aaron|martha|catherine|gordon|nicky|samantha|karen|moira|tessa|rishi)\b/i.test(v.name)) s += 2;
   return s;
 }
 
@@ -42,8 +51,8 @@ function loadVoices() {
 
 // Which voices are male or female. Voice lists rarely say so, so this goes by known names.
 // Android voices have codes like "en-us-x-iom-local" (iom = a male voice).
-const FEMALE = /female|woman|zira|samantha|susan|hazel|karen|moira|tessa|victoria|fiona|serena|aria|jenny|libby|sonia|natasha|catherine|allison|ava|kate|google us english$|-x-(sfg|iob|iog|tpc|tpf|gba|gbc|gbg|afa|afc)/i;
-const MALE = /(^|[^e])male|man|david|mark|daniel|george|guy|ryan|james|alex|fred|tom|rishi|andrew|christopher|eric|brian|oliver|thomas|-x-(iol|iom|tpd|gbb|gbd|rjs|aub|aud)/i;
+const FEMALE = /female|woman|zira|samantha|martha|nicky|susan|hazel|karen|moira|tessa|victoria|fiona|serena|aria|jenny|libby|sonia|natasha|catherine|allison|ava|kate|google us english$|-x-(sfg|iob|iog|tpc|tpf|gba|gbc|gbg|afa|afc)/i;
+const MALE = /(^|[^e])male|man|david|arthur|aaron|gordon|mark|daniel|george|guy|ryan|james|alex|fred|tom|rishi|andrew|christopher|eric|brian|oliver|thomas|-x-(iol|iom|tpd|gbb|gbd|rjs|aub|aud)/i;
 
 export function genderOf(v) {
   const id = `${v.name} ${v.voiceURI}`;
@@ -61,6 +70,8 @@ function currentVoice(gender = 'male') {
   // The browser fills its voice list a moment after the page starts. If the game spoke
   // before that, the list was empty and the robotic default voice got used: look again.
   if (synth.getVoices().length !== seenVoices) loadVoices();
+  const now = performance.now();
+  for (const [uri, at] of broken) if (now - at > RETRY_BROKEN_MS) broken.delete(uri); // give it another chance
   const ok = candidates.filter((v) => !broken.has(v.voiceURI) && genderOf(v) !== (gender === 'male' ? 'female' : 'male'));
   const known = ok.find((v) => genderOf(v) === gender);
   if (known) return known;
@@ -76,7 +87,6 @@ if (synth) {
 
 // Words the voice would otherwise spell out letter by letter, and how to say them instead.
 const SAY_AS = [
-  [/\bmm+f\b/gi, 'mmph'],
   [/\bna\b/gi, 'nah'],
   [/\bnyeh\b/gi, 'nyeah'],
 ];
@@ -108,14 +118,17 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
     u.voice = v;
     u.lang = v.lang;
   }
-  u.pitch = PITCH + pitch + (Math.random() - 0.5) * PITCH_WOBBLE;
-  u.rate = RATE + rate;
+  u.pitch = APPLE ? 1 : PITCH + pitch + (Math.random() - 0.5) * PITCH_WOBBLE;
+  u.rate = APPLE ? 1 : RATE + rate;
   keep.push(u);
   if (keep.length > 10) keep.shift();
 
   const t0 = performance.now();
   const ms = () => Math.round(performance.now() - t0);
-  u.onstart = () => diag({ v, event: `started after ${ms()}ms` });
+  u.onstart = () => {
+    if (v) failures.delete(v.voiceURI); // it works: forget earlier hiccups
+    diag({ v, event: `started after ${ms()}ms` });
+  };
   u.onend = () => diag({ v, event: `finished after ${ms()}ms` });
   u.onerror = (e) => {
     if (e.error === 'interrupted' || e.error === 'canceled') return;
@@ -124,8 +137,17 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
     // say nothing about the voice, so it must not be marked broken for those.
     const voiceProblem = ['voice-unavailable', 'language-unavailable', 'synthesis-unavailable', 'synthesis-failed'];
     if (v && id === latest && voiceProblem.includes(e.error)) {
-      broken.add(v.voiceURI); // use the next voice from now on
-      speak(text, { useVoice, gender, pitch, rate });
+      // Online voices sometimes fail once (e.g. after being cut off). Only switch to the
+      // next (usually more robotic) voice if this one keeps failing.
+      // Each failed line counts once (no instant retry with the same voice, which would
+      // fail again and use up all the chances in one go).
+      const n = (failures.get(v.voiceURI) || 0) + 1;
+      failures.set(v.voiceURI, n);
+      if (n >= GIVE_UP_AFTER) {
+        broken.set(v.voiceURI, performance.now());
+        failures.delete(v.voiceURI);
+        speak(text, { useVoice, gender, pitch, rate }); // say it with the next voice
+      }
     }
   };
   setTimeout(() => {
@@ -155,7 +177,8 @@ function diag({ v = currentVoice(), event }) {
   }
   const name = v ? `${v.name} [${v.lang}, ${v.localService ? 'on device' : 'online'}]` : 'device default';
   label.textContent =
-    `voices: ${synth.getVoices().length} (english ${candidates.length}) | broken: ${broken.size}\n` +
+    `voices: ${synth.getVoices().length} (english ${candidates.length}) | dropped: ${[...broken.keys()].join(', ') || 'none'}\n` +
+    `top: ${candidates.slice(0, 4).map((c) => `${c.name} (${score(c)})`).join(' / ')}\n` +
     `using: ${name}\n` +
     `last: ${event} | speaking=${synth.speaking} pending=${synth.pending} paused=${synth.paused}\n` +
     `(tap here to test the default voice)`;

@@ -17,7 +17,7 @@ export const COMMON = {
   slip: ['Whoa-oa-oa!', 'Oof!', 'My back!'],
   ko: ['Ugh...', 'You win...'],
   miss: ['Ha! Missed!', 'Nice aim.', 'Too slow!'],
-  pieFace: ['Mmmf! MMMF!', 'Is that... banana cream?', "I can't see!", 'Pie?! Really?!'],
+  pieFace: ['Is that... banana cream?', "I can't see!", 'Pie?! Really?!', 'Who made this pie?!'],
   pieBody: ['My clothes! So sticky!', 'Who throws a PIE?!', 'Ew! Cream!'],
   tomatoFace: ['Is this... ketchup?!', 'SPLAT! Really?!', 'Tomato?! In my eye?!'],
   tomatoBody: ['That will stain!', 'My shirt! Tomato!', 'Gross! Seeds!'],

@@ -109,6 +109,10 @@ photo uploads (never real photos: cartoon only).
 Item carousel starts on the middle item (pie). Rooms: `src/scenes/rooms.js`. Walking, props,
 signature moves and fight back: `src/avatar/Behavior.js` (props drawn in `src/avatar/props.js`).
 Voice text is cleaned before speaking so words aren't spelled out (`forSpeech` in `src/fx/voice.js`).
+TO FIX LATER (GT, 2026-12-02): voice still sounds robotic on iPhone Chrome (Apple engine, "Samantha").
+Done so far: normal pitch/speed on Apple, novelty voices avoided, good Apple voices preferred,
+a voice is only dropped after 3 failed lines (retried after 1 min). PC Chrome is fine (Google UK English Male).
+`?voicedebug` label shows top-ranked and dropped voices.
 More dev params: `&item=pie|tomato|chicken|pillow`, `&room=office|classroom|home|yard|cafe|shop`,
 `&who=teacher:female`, `&alive` (walk/signature in autothrow tests), `&sig` (signature move now),
 `&fight=dodge|block|catch` (every throw). Headless test browser is slow: use `&speed=3`.
