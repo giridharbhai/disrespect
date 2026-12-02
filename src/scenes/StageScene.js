@@ -101,12 +101,7 @@ export class StageScene extends Phaser.Scene {
     // Back to the gallery (above the K.O. screen too).
     makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Gallery'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 })
       .setDepth(30);
-    // Edit the person you're throwing at.
     this.personId = data.id;
-    if (this.personId)
-      makeButton(this, 640, 58, 140, 76, 'EDIT', () => this.scene.start('Creator', { id: this.personId, look: this.avatar.look }), {
-        color: 0xffd34d, textColor: '#2b2b35', fontSize: 30,
-      }).setDepth(30);
 
     if (devTest && !data.again) this.devAutoThrow();
     else if (started || data.again)this.time.delayedCall(400, () => this.avatar.say('greet')); // speech is already unlocked

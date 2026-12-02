@@ -98,11 +98,11 @@ const ROOM_DRAW = {
     wall(0xf4e7c8);
     floor(0xb07a4a, 0x7d5230);
     // chalkboard behind the head
-    rect(0x7a5230, 60, 230, 600, 330, 10);
-    rect(0x2f5d46, 76, 246, 568, 298, 4, 0);
-    text(170, 300, '2+2=5', 38, '#f4f4ee', 'Comic Sans MS, cursive');
-    text(560, 300, 'A B C', 34, '#f4f4ee', 'Comic Sans MS, cursive');
-    text(560, 500, 'NO GUM!', 30, '#f4f4ee', 'Comic Sans MS, cursive');
+    rect(0x7a5230, 60, 260, 600, 330, 10);
+    rect(0x2f5d46, 76, 276, 568, 298, 4, 0);
+    text(170, 330, '2+2=5', 38, '#f4f4ee', 'Comic Sans MS, cursive');
+    text(560, 330, 'A B C', 34, '#f4f4ee', 'Comic Sans MS, cursive');
+    text(560, 530, 'NO GUM!', 30, '#f4f4ee', 'Comic Sans MS, cursive');
     clock(640, 640);
     // a student desk at each side
     for (const x of [-10, 600]) {
@@ -149,9 +149,9 @@ const ROOM_DRAW = {
     wall(0xa9d8f5); // sky
     // sun and clouds
     g.fillStyle(0xffd34d);
-    g.fillCircle(620, 250, 50);
+    g.fillCircle(620, 310, 50);
     g.fillStyle(0xffffff);
-    for (const [x, y] of [[90, 260], [140, 240], [190, 265]]) g.fillCircle(x, y, 34);
+    for (const [x, y] of [[90, 320], [140, 300], [190, 325]]) g.fillCircle(x, y, 34);
     // house on the right
     rect(0xe8b98a, 520, 560, 260, 440, 0);
     g.fillStyle(0xb5442e);
@@ -200,10 +200,10 @@ const ROOM_DRAW = {
     // hanging lamps
     for (const x of [470, 620]) {
       g.lineStyle(3, OUTLINE);
-      g.lineBetween(x, -300, x, 220);
+      g.lineBetween(x, -300, x, 280);
       g.fillStyle(0xffd34d);
-      g.fillTriangle(x - 40, 260, x + 40, 260, x, 215);
-      g.strokeTriangle(x - 40, 260, x + 40, 260, x, 215);
+      g.fillTriangle(x - 40, 320, x + 40, 320, x, 275);
+      g.strokeTriangle(x - 40, 320, x + 40, 320, x, 275);
     }
     // counter with a coffee machine
     rect(0x8a5a3b, 560, 800, 220, 200, 6);
@@ -231,8 +231,8 @@ const ROOM_DRAW = {
       }
     }
     // big SALE sign
-    rect(0xd33a2c, 250, 170, 220, 90, 10);
-    text(360, 215, 'SALE!', 46, '#ffffff');
-    text(360, 300, 'NO REFUNDS', 22, '#d33a2c');
+    rect(0xd33a2c, 250, 245, 220, 80, 10);
+    text(360, 285, 'SALE!', 44, '#ffffff');
+    text(360, 350, 'NO REFUNDS', 22, '#d33a2c');
   },
 };
