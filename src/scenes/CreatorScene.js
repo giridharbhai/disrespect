@@ -6,6 +6,7 @@ import { saveAvatar, deleteAvatar } from '../save/avatars.js';
 import { initSound, sfx } from '../fx/sound.js';
 import { makeButton } from '../ui/Button.js';
 import { askName } from '../ui/NameInput.js';
+import { ROOMS, roomFor, drawRoom, FLOOR_Y } from './rooms.js';
 
 const OUTLINE = 0x2b2b35;
 const FONT = 'Arial Black, Arial, sans-serif';
@@ -30,6 +31,7 @@ const PARTS = {
           : [{ value: `${type}:male`, label: m }, { value: `${type}:female`, label: f }];
       }),
     },
+    { label: 'Room', path: 'room', list: ROOMS },
     { actions: true },
   ],
   hair: [
@@ -73,11 +75,24 @@ export class CreatorScene extends Phaser.Scene {
     this.look = normalizeLook(data.look || withStarterLook(randomLook({ name: NO_NAME }), 'boss', 'male'));
     this.part = data.look ? null : 'name';
 
-    this.add.rectangle(width / 2, height / 2, width, height, 0xf2e6c9);
-    this.add.rectangle(width / 2, (FEET_Y - 20 + height) / 2, width, height - FEET_Y + 20, 0xe2d2ad);
+    // The room behind them, scaled like the avatar, and a light panel at the bottom for the controls.
+    // The scene object is reused between visits: forget last visit's (destroyed) room and avatar.
+    this.room = null;
+    this.roomKey = null;
+    this.avatar = null;
+    this.panel = null;
+    this.drawRoomBehind();
+    const panelBg = this.add.graphics().setDepth(5);
+    panelBg.fillStyle(0xf2e6c9, 0.93);
+    panelBg.fillRoundedRect(14, 885, width - 28, height - 885 + 30, 30);
+    panelBg.lineStyle(5, OUTLINE);
+    panelBg.strokeRoundedRect(14, 885, width - 28, height - 885 + 30, 30);
+    const topBg = this.add.graphics().setDepth(5);
+    topBg.fillStyle(0xf2e6c9, 0.93);
+    topBg.fillRect(0, 0, width, 110);
 
-    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Gallery'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 });
-    this.add.text(width / 2, 58, this.id ? 'EDIT' : 'NEW', { fontFamily: FONT, fontSize: '44px', color: '#2b2b35' }).setOrigin(0.5);
+    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Gallery'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 }).setDepth(10);
+    this.add.text(width / 2, 58, this.id ? 'EDIT' : 'NEW', { fontFamily: FONT, fontSize: '44px', color: '#2b2b35' }).setOrigin(0.5).setDepth(10);
     if (this.id) {
       let sure = false;
       const del = makeButton(this, 620, 58, 170, 70, 'DELETE', () => {
@@ -88,11 +103,11 @@ export class CreatorScene extends Phaser.Scene {
         }
         deleteAvatar(this.id);
         this.scene.start('Gallery');
-      }, { color: 0xd33a2c, fontSize: 28 });
+      }, { color: 0xd33a2c, fontSize: 28 }).setDepth(10);
     }
 
-    makeButton(this, 190, 1215, 320, 100, 'RANDOM', () => this.setLook(randomLook(this.look)), { color: 0xffd34d, textColor: '#2b2b35', fontSize: 38 });
-    makeButton(this, 530, 1215, 320, 100, 'SAVE', () => this.save(), { fontSize: 44 });
+    makeButton(this, 190, 1215, 320, 100, 'RANDOM', () => this.setLook(randomLook(this.look)), { color: 0xffd34d, textColor: '#2b2b35', fontSize: 38 }).setDepth(10);
+    makeButton(this, 530, 1215, 320, 100, 'SAVE', () => this.save(), { fontSize: 44 }).setDepth(10);
 
     this.drawAvatar();
     this.showPanel();
@@ -125,8 +140,20 @@ export class CreatorScene extends Phaser.Scene {
     if (pop) this.tweens.add({ targets: this.avatar, scale: AVATAR_SCALE * 1.04, duration: 80, yoyo: true });
   }
 
+  /** The room, scaled down so it lines up with the smaller avatar. */
+  drawRoomBehind() {
+    const key = roomFor(this.look);
+    if (this.room && this.roomKey === key) return;
+    if (this.room) this.room.destroy();
+    this.roomKey = key;
+    this.room = drawRoom(this, key).setDepth(-1);
+    this.room.setScale(AVATAR_SCALE);
+    this.room.setPosition(360 - 360 * AVATAR_SCALE, FEET_Y - (FLOOR_Y + 30) * AVATAR_SCALE);
+  }
+
   setLook(look) {
     this.look = look;
+    this.drawRoomBehind();
     this.drawAvatar(true);
     this.showPanel();
   }
@@ -187,7 +214,8 @@ export class CreatorScene extends Phaser.Scene {
   arrowRow(row, y) {
     const value = this.valueOf(row);
     const choice = row.list.find((c) => c.value === value) || row.list[0];
-    const text = choice.label;
+    let text = choice.label;
+    if (row.path === 'room' && value === 'auto') text = `Auto (${ROOMS.find((r) => r.value === roomFor(this.look)).label})`;
     const opts = { color: 0xffffff, textColor: '#2b2b35', fontSize: 40 };
     this.panel.add([
       makeButton(this, 90, y, 100, 74, '<', () => this.step(row, -1), opts),

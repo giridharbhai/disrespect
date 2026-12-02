@@ -165,6 +165,66 @@ export const sfx = {
       tone('sine', f, f * 1.8, 0.05, 0.18, { delay: 0.12 + i * 0.07 + Math.random() * 0.04 }); // drips
     }
   },
+  /** Cream pie: a thick, wet SPLAT. */
+  splat() {
+    if (!ready()) return;
+    tone('sine', 180, 50, 0.22, 0.8); // the thump of the tin
+    noise('lowpass', 2500, 200, 0.45, 0.7, { attack: 0.004 }); // squishy splat
+    noise('bandpass', 900, 400, 0.3, 0.3, { delay: 0.03, q: 4 });
+  },
+  /** Tomato: a juicy squish. */
+  squish() {
+    if (!ready()) return;
+    tone('sine', 300, 90, 0.12, 0.6);
+    noise('lowpass', 3500, 300, 0.35, 0.6, { attack: 0.003 });
+    for (let i = 0; i < 4; i++) {
+      const f = 500 + Math.random() * 700;
+      tone('sine', f, f * 1.5, 0.04, 0.14, { delay: 0.08 + i * 0.06 });
+    }
+  },
+  /** Rubber chicken: a strangled SQUAWK. */
+  squawk() {
+    if (!ready()) return;
+    const start = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(900, start);
+    o.frequency.exponentialRampToValueAtTime(1500, start + 0.08);
+    o.frequency.exponentialRampToValueAtTime(500, start + 0.55);
+    const vib = ctx.createOscillator(); // the rubbery wobble
+    vib.frequency.value = 28;
+    const depth = ctx.createGain();
+    depth.gain.value = 90;
+    vib.connect(depth);
+    depth.connect(o.frequency);
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1400;
+    f.Q.value = 2;
+    o.connect(f);
+    f.connect(envelope(start, 0.6, 0.6, 0.02));
+    o.start(start);
+    vib.start(start);
+    o.stop(start + 0.65);
+    vib.stop(start + 0.65);
+  },
+  /** Pillow: a soft POOF. */
+  poof() {
+    if (!ready()) return;
+    noise('lowpass', 1500, 200, 0.4, 0.7, { attack: 0.01 });
+    tone('sine', 120, 60, 0.15, 0.4);
+  },
+  /** Sneeze: "ah... ah..." then a sharp CHOO. */
+  sneeze() {
+    if (!ready()) return;
+    noise('bandpass', 2500, 900, 0.35, 0.6, { attack: 0.005, q: 1.5 });
+    tone('sine', 400, 150, 0.2, 0.3);
+  },
+  /** Wiping cream off: a short squelch. */
+  squelch() {
+    if (!ready()) return;
+    noise('bandpass', 600, 1800, 0.18, 0.35, { attack: 0.02, q: 5 });
+  },
   squeak() {
     if (!ready()) return;
     tone('triangle', 900, 1400, 0.12, 0.25);

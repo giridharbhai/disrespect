@@ -17,7 +17,8 @@ Every new idea goes on the "Later" list unless it makes throwing more fun.
 - Avatars saved on the device. No server, no accounts.
 
 ## Not in version 1 (Later list)
-Leaderboard, points, combos, sharing, shop, accounts, more items (first: cream pie),
+Leaderboard, points, combos (fast hit streaks), bigger hits (slow-mo / shake),
+sharing, shop, accounts,
 photo uploads (never real photos: cartoon only).
 
 ## Tech
@@ -104,3 +105,27 @@ photo uploads (never real photos: cartoon only).
    Boss (man), Boss (woman)...) so voice and type always match; plus RENAME / HEAR.
    Sticker reads I AM YOUR MOM / I AM THE CUSTOMER / I AM KAREN; typed names: I AM DAVE. Female voices: known names
    only; if the device has none, its default voice is used (usually female on phones).
+## Plan: round 2 (GT, 2026-12-02): A-E all built (2026-12-02)
+Item carousel starts on the middle item (pie). Rooms: `src/scenes/rooms.js`. Walking, props,
+signature moves and fight back: `src/avatar/Behavior.js` (props drawn in `src/avatar/props.js`).
+Voice text is cleaned before speaking so words aren't spelled out (`forSpeech` in `src/fx/voice.js`).
+More dev params: `&item=pie|tomato|chicken|pillow`, `&room=office|classroom|home|yard|cafe|shop`,
+`&who=teacher:female`, `&alive` (walk/signature in autothrow tests), `&sig` (signature move now),
+`&fight=dodge|block|catch` (every throw). Headless test browser is slow: use `&speed=3`.
+A. Swipeable item row (slide to see all 7), then new items one at a time:
+   cream pie (face covered, eyes blink through, wipes it off; body = cream on shirt),
+   tomato (red splat + seeds + drips; wall stain on a miss),
+   rubber chicken (SQUAWK, bonk, lump, a feather or two),
+   pillow (POOF, feathers float down, feathers stuck in hair, sneeze).
+B. Rooms, chosen by type (office/shop, classroom, living room/kitchen, front yard,
+   cafe), changeable in the editor.
+C. Moving targets: busy with a type-matched thing (phone, coffee, reading) and
+   wandering left/right now and then.
+D. Signature moves, one per type: Boss checks watch / "You're fired!"; Mom/Dad wag finger;
+   sibling tongue out / "MOOOM!"; grandparent's false teeth fly out; teacher hands a
+   DETENTION slip; colleague hides behind a mug; customer waves a receipt "REFUND!";
+   friend asks for money with puppy eyes; neighbor shakes fist with a hose; ex checks
+   phone / blows a kiss; Karen/Kevin "I'm calling your manager!" on the phone.
+E. Fight back: dodge, catch & throw back (screen splat you swipe away), block with a
+   type-matched object, taunt. Rare when smug (~1 in 8 throws), more when angry (~1 in 4).
+Then step 8 (Android app).

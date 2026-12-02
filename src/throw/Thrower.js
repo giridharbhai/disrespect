@@ -30,20 +30,13 @@ export class Thrower {
     this.trail = [];
     this.ready = null;
     this.enabled = true; // false while a menu screen is showing
+    this.ignoreBelow = Infinity; // touches starting below this y belong to the item row
 
-    this.hint = scene.add
-      .text(28, 300, ['Swipe up', 'to throw!'], {
-        fontFamily: 'Arial Black, Arial, sans-serif',
-        fontSize: '30px',
-        color: '#2b2b35',
-      })
-      .setOrigin(0, 0.5)
-      .setDepth(10);
 
     this.spawnReady();
 
     scene.input.on('pointerdown', (p) => {
-      if (!this.enabled) return;
+      if (!this.enabled || p.y > this.ignoreBelow) return;
       this.trail = [{ x: p.x, y: p.y, t: performance.now() }];
     });
     scene.input.on('pointermove', (p) => {
@@ -125,11 +118,6 @@ export class Thrower {
     this.scene.tweens.killTweensOf(obj);
     obj.setScale(1.2);
 
-    if (this.hint) {
-      const hint = this.hint;
-      this.hint = null;
-      this.scene.tweens.add({ targets: hint, alpha: 0, duration: 300, onComplete: () => hint.destroy() });
-    }
 
     const travel = travelFor(speed);
     const aim = { x: LAUNCH.x + dir.x * travel, y: LAUNCH.y + dir.y * travel };
@@ -137,6 +125,8 @@ export class Thrower {
     const duration = Phaser.Math.Clamp(700 - speed * 70, 280, 600);
     const power = Phaser.Math.Clamp(speed / 2, 0.5, 4); // for bigger reactions on hard throws
     const heading = Math.atan2(dir.y, dir.x);
+    // The person may fight back (dodge, block, catch) if this one is going to hit.
+    const plan = this.fight ? this.fight.planThrow({ aim, duration, willHit: !!this.avatar.hitTest(aim.x, aim.y) }) : null;
     // Each item can have its own throw sound; the rest get the plain whoosh.
     if (this.item.throwSound) this.item.throwSound(duration / 1000);
     else sfx.whoosh();
@@ -153,7 +143,9 @@ export class Thrower {
         obj.rotation = item.spin ? t * 12 : heading + Math.sin(t * 18) * 0.08; // spin, or nose-first with a wobble
       },
       onComplete: () => {
-        const hit = this.avatar.hitTest(aim.x, aim.y);
+        if (plan === 'catch' && !this.avatar.ko) return this.fight.caught(obj, item);
+        const hit = this.avatar.dodging ? null : this.avatar.hitTest(aim.x, aim.y);
+        if (hit && this.avatar.shield) return this.fight.blocked(obj, item);
         const info = { dir, speed, power };
         if (hit) {
           item.onHit(this.scene, this.avatar, obj, hit, info);
@@ -162,7 +154,8 @@ export class Thrower {
         else {
           item.onMiss(this.scene, obj, info);
           // Sometimes he mocks you for missing.
-          if (Math.random() < 0.5) this.scene.time.delayedCall(250, () => this.avatar.say('miss'));
+          if (this.fight) this.fight.missed();
+          else if (Math.random() < 0.5) this.scene.time.delayedCall(250, () => this.avatar.say('miss'));
         }
       },
     });

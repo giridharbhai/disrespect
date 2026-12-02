@@ -74,6 +74,26 @@ if (synth) {
   // (a silent warm-up word doesn't count). The "Tap to start" screen does that: see StartScreen.
 }
 
+// Words the voice would otherwise spell out letter by letter, and how to say them instead.
+const SAY_AS = [
+  [/\bmm+f\b/gi, 'mmph'],
+  [/\bna\b/gi, 'nah'],
+  [/\bnyeh\b/gi, 'nyeah'],
+];
+
+/**
+ * The text as the voice should say it (the bubble keeps the funny spelling):
+ * SHOUTED words in lower case (some voices spell capitals out), long stretched letters
+ * cut to two ("MOOOM" -> "moom"), and hyphens between words read as spaces ("Na-na" -> "nah nah").
+ */
+export function forSpeech(text) {
+  let t = text.replace(/\b[A-Z]{2,}\b/g, (w) => (w === 'OK' ? w : w.toLowerCase()));
+  t = t.replace(/([a-z])\1{2,}/gi, '$1$1');
+  t = t.replace(/([a-z])-([a-z])/gi, '$1 $2');
+  for (const [re, say] of SAY_AS) t = t.replace(re, say);
+  return t;
+}
+
 /** Say a line out loud, cutting off whatever he was saying before. */
 export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate = 0 } = {}) {
   if (!synth) return;
@@ -83,7 +103,7 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
   synth.resume(); // Chrome can get stuck "paused"; harmless otherwise
 
   const v = useVoice ? currentVoice(gender) : null;
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(forSpeech(text));
   if (v) {
     u.voice = v;
     u.lang = v.lang;

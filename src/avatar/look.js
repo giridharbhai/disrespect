@@ -7,6 +7,7 @@ export const DEFAULT_LOOK = {
   type: 'boss', // voice pack, see PACKS in lines.js
   skin: 0xf6d5b8, // light (white/caucasian) by default
   headSize: 1,
+  room: 'auto', // where they stand ('auto' = the room that fits their type)
   bodyWidth: 200,
   hair: { style: 'combover', color: 0x4a4a4a },
   eyes: 'uneven',

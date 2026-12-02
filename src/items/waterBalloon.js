@@ -12,6 +12,7 @@ const SOAK_MS = 3500;
  */
 export const waterBalloon = {
   name: 'Water balloon',
+  splatColor: 0x5aa9e6, // the mess it makes when thrown back at your screen
 
   /** Drawn centred, knot trailing to the left, so it flies front-first. */
   create(scene) {

@@ -17,6 +17,21 @@ export const COMMON = {
   slip: ['Whoa-oa-oa!', 'Oof!', 'My back!'],
   ko: ['Ugh...', 'You win...'],
   miss: ['Ha! Missed!', 'Nice aim.', 'Too slow!'],
+  pieFace: ['Mmmf! MMMF!', 'Is that... banana cream?', "I can't see!", 'Pie?! Really?!'],
+  pieBody: ['My clothes! So sticky!', 'Who throws a PIE?!', 'Ew! Cream!'],
+  tomatoFace: ['Is this... ketchup?!', 'SPLAT! Really?!', 'Tomato?! In my eye?!'],
+  tomatoBody: ['That will stain!', 'My shirt! Tomato!', 'Gross! Seeds!'],
+  chickenHead: ['A CHICKEN?!', 'Bok bok... OW!', 'Why a chicken?!'],
+  chickenBody: ['Was that a chicken?', 'Hey! Fowl play!'],
+  pillowHead: ['Feathers! Everywhere!', 'Pillow fight? Really?'],
+  pillowBody: ['Hey! Pillow fight?', 'Soft... but rude!'],
+  sneeze: ['Ah... ah... ACHOO!', 'Ah... AH... CHOO!'],
+  // Fighting back
+  dodge: ['Too slow!', 'Missed me!', 'Ha! Nope!', 'Whoa, close one!'],
+  block: ['Blocked!', 'Nice try!', 'Not today!'],
+  catch: ['Catch!', 'Right back at you!', 'Return to sender!'],
+  taunt: ['Na-na na-na na!', 'Is that all you got?', "Can't hit me!"],
+  signature: ['Hmph.'],
 };
 
 // title: [male, female] shown in the creator and used as the default name.
@@ -27,6 +42,7 @@ export const PACKS = {
     title: ['Boss', 'Boss'],
     voice: { pitch: -0.05 },
     lines: {
+      signature: ["Tick tock! You're FIRED!", 'Is it five already? No! Back to work!', 'Time is money!'],
       greet: ["Oh. It's you.", 'What do YOU want?', 'Make it quick.', "I'm very busy."],
       planeHead: ['Was that a memo?', 'Rude!', 'In my office. Now!'],
       balloonHead: ['My hair!!', 'I just got it done!', 'Not the hair!'],
@@ -41,6 +57,7 @@ export const PACKS = {
     title: ['Dad', 'Mom'],
     voice: {},
     lines: {
+      signature: ["Don't you DARE!", 'What did I just say?!', 'Not in this house!'],
       greet: ['Did you clean your room?', 'We need to talk.', "I'm not angry. Just disappointed."],
       planeEye: ["You'll poke someone's eye out!", 'MY EYE!'],
       planeHead: ['Hey! I gave you life!', "Don't make me count to three!"],
@@ -56,6 +73,7 @@ export const PACKS = {
     title: ['Brother', 'Sister'],
     voice: { pitch: 0.1, rate: 0.08 },
     lines: {
+      signature: ['MOOOM! They hit me!', 'Nyeh nyeh nyeh!', "I'm telling!"],
       greet: ["Mom! They're looking at me!", 'Get out of my room!', "What? I didn't take it."],
       planeEye: ["MY EYE! I'm telling!", 'MOM!!'],
       planeHead: ["I'm telling Mom!", 'Ow! Loser!'],
@@ -71,6 +89,7 @@ export const PACKS = {
     title: ['Grandpa', 'Grandma'],
     voice: { pitch: -0.08, rate: -0.15 },
     lines: {
+      signature: ['Ptooey! My teeth!', 'Back in my day... oops, my teeth!'],
       greet: ['Back in my day, we respected our elders!', "Who's there? Speak up!", "You've grown! Still rude."],
       planeEye: ['My good eye!', 'Ooh! My eye!'],
       planeHead: ['In my day, planes were bigger!', 'Whippersnapper!'],
@@ -86,6 +105,7 @@ export const PACKS = {
     title: ['Teacher', 'Teacher'],
     voice: { rate: -0.05 },
     lines: {
+      signature: ['DETENTION!', 'See me after class!', 'Eyes on the board!'],
       greet: ['Is that gum in your mouth?', 'Where is your homework?', 'Eyes on the board, please!'],
       planeEye: ['MY EYE! Detention!', "Ow! Principal's office, NOW!"],
       planeHead: ['Who threw that?!', 'No paper planes in class!', 'Detention!'],
@@ -102,6 +122,7 @@ export const PACKS = {
     title: ['Colleague', 'Colleague'],
     voice: {},
     lines: {
+      signature: ['...I was never here.', "Can't talk. Coffee.", 'Is it Friday yet?'],
       greet: ['Per my last email...', "Got a minute? It's about the printer.", 'Did you eat my lunch?'],
       planeEye: ['MY EYE! HR!!'],
       planeHead: ["Let's take this offline!", "I'm reporting this to HR!"],
@@ -118,6 +139,7 @@ export const PACKS = {
     tag: 'THE',
     voice: {},
     lines: {
+      signature: ['REFUND! NOW!', 'I have the receipt!', 'This is unacceptable!'],
       greet: ['Is the manager around?', "I've been waiting for ages!", 'Do you even work here?'],
       planeEye: ['MY EYE! One star!'],
       planeHead: ['Is THIS customer service?', 'One star!'],
@@ -133,6 +155,7 @@ export const PACKS = {
     title: ['Friend', 'Friend'],
     voice: { rate: 0.05 },
     lines: {
+      signature: ['Can I borrow twenty bucks?', "Pleeease? I'll pay you back!"],
       greet: ['Hey! Can I borrow some money?', "Sorry I'm late. Again.", 'So... I told everyone your secret.'],
       planeEye: ['My eye! Not cool!'],
       planeHead: ['Hey! I thought we were friends!', 'Dude!'],
@@ -148,6 +171,7 @@ export const PACKS = {
     title: ['Neighbor', 'Neighbor'],
     voice: { pitch: -0.03 },
     lines: {
+      signature: ['Get off my lawn!', 'Hey! You kids!', 'Keep it DOWN!'],
       greet: ['Your music is too loud!', "That's my parking spot!", 'Your dog was on my lawn again!'],
       planeEye: ['MY EYE! I have cameras!'],
       planeHead: ['Hey! Get off my lawn!', "I'm calling the council!"],
@@ -163,6 +187,7 @@ export const PACKS = {
     title: ['Ex', 'Ex'],
     voice: {},
     lines: {
+      signature: ['Mwah! Miss me?', "You'll never find better.", 'Mwah!'],
       greet: ['Oh. You again.', "I've moved on. Clearly you haven't.", 'Can I have my hoodie back?'],
       planeEye: ['My eye! Typical!'],
       planeHead: ['Is that a love letter?', 'Still obsessed, huh?'],
@@ -179,6 +204,7 @@ export const PACKS = {
     tag: '',
     voice: { pitch: 0.05, rate: 0.1 },
     lines: {
+      signature: ["I'm calling your manager!", 'I want to speak to your MANAGER!', 'Hello? Corporate?'],
       greet: ['I want to speak to the manager!', 'Excuse me? EXCUSE ME?', 'I know my rights!'],
       planeEye: ['MY EYE! Manager! MANAGER!'],
       planeHead: ['I am calling corporate!', 'Do you know who I am?!'],
