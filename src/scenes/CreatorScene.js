@@ -136,7 +136,7 @@ export class CreatorScene extends Phaser.Scene {
   drawAvatar(pop = false) {
     if (this.avatar) this.avatar.destroy();
     this.avatar = new Avatar(this, 360, FEET_Y, this.look);
-    this.avatar.setScale(AVATAR_SCALE);
+    this.avatar.setBaseScale(AVATAR_SCALE);
     if (pop) this.tweens.add({ targets: this.avatar, scale: AVATAR_SCALE * 1.04, duration: 80, yoyo: true });
   }
 

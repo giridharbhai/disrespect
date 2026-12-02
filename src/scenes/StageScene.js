@@ -21,6 +21,7 @@ import { Behavior } from '../avatar/Behavior.js';
 
 const ITEMS = [paperPlane, waterBalloon, bananaPeel, creamPie, tomato, rubberChicken, pillow];
 const START_ITEM = Math.floor(ITEMS.length / 2); // the carousel starts on its middle item (the cream pie)
+const PERSON_SCALE = 0.75; // size of the person on the stage
 const HITS_TO_KO = 10; // each hit takes 10% of his health
 
 // Timed rounds: knock them out before the clock runs out, or they're back to full health.
@@ -57,6 +58,7 @@ export class StageScene extends Phaser.Scene {
 
 
     this.avatar = new Avatar(this, width / 2, floorY + 30, look);
+    this.avatar.setBaseScale(PERSON_SCALE);
     this.thrower = new Thrower(this, this.avatar, ITEMS[START_ITEM]);
     this.picker = new ItemPicker(this, ITEMS, 1228, (item) => this.thrower.setItem(item), START_ITEM);
     this.thrower.ignoreBelow = this.picker.top; // sliding the item row never throws

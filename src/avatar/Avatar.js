@@ -22,6 +22,7 @@ export class Avatar extends Phaser.GameObjects.Container {
     this.look = look = normalizeLook(look);
     this.eyes = eyeGeometry(look.eyes);
     this.baseY = y;
+    this.baseScale = 1; // overall size (see setBaseScale); reactions squash relative to it
     this.blinking = false;
     this.squintUntil = [0, 0];
     this.wetUntil = { head: 0, body: 0 };
@@ -57,6 +58,12 @@ export class Avatar extends Phaser.GameObjects.Container {
 
     this.startIdle();
     this.once('destroy', () => this.cleanUp());
+  }
+
+  /** Make the whole person bigger or smaller (1 = normal). Use this, not setScale. */
+  setBaseScale(s) {
+    this.baseScale = s;
+    return this.setScale(s);
   }
 
   /** Stop timers and tweens that would otherwise touch this avatar after it's gone. */
@@ -441,7 +448,7 @@ export class Avatar extends Phaser.GameObjects.Container {
     this.upper.setPosition(0, HIPS_Y).setScale(1);
     this.neck.setPosition(0, -400).setAngle(0);
     this.head.setAngle(0);
-    this.setScale(1).setAngle(0).setPosition(this.x, this.baseY);
+    this.setScale(this.baseScale).setAngle(0).setPosition(this.x, this.baseY);
     this.setExpression('ko');
     this.refreshEyes();
     sfx.ko();
@@ -450,8 +457,8 @@ export class Avatar extends Phaser.GameObjects.Container {
     t.add({
       targets: this,
       angle: 90,
-      x: 95,
-      scale: 0.82,
+      x: this.scene.scale.width / 2 - 265 * this.baseScale, // lying down, centred on screen
+      scale: 0.82 * this.baseScale,
       duration: 700,
       ease: 'Bounce.easeOut',
       onComplete: () => {
@@ -536,8 +543,9 @@ export class Avatar extends Phaser.GameObjects.Container {
     if (this.down || this.ko) return;
     const t = this.scene.tweens;
     t.killTweensOf(this);
-    this.setScale(1);
-    t.add({ targets: this, scaleX: 1.06, scaleY: 0.94, duration: 80, yoyo: true, ease: 'Quad.easeOut' });
+    const s = this.baseScale;
+    this.setScale(s);
+    t.add({ targets: this, scaleX: 1.06 * s, scaleY: 0.94 * s, duration: 80, yoyo: true, ease: 'Quad.easeOut' });
   }
 
   /** Squeeze one eye (0 or 1) shut for ms. */
@@ -603,7 +611,7 @@ export class Avatar extends Phaser.GameObjects.Container {
     this.down = true;
     const t = this.scene.tweens;
     t.killTweensOf(this);
-    this.setScale(1);
+    this.setScale(this.baseScale);
     const dir = Math.random() < 0.5 ? -1 : 1;
     sfx.slip();
 
