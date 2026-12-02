@@ -32,6 +32,8 @@ export const COMMON = {
   catch: ['Catch!', 'Right back at you!', 'Return to sender!'],
   taunt: ['Na-na na-na na!', 'Is that all you got?', "Can't hit me!"],
   signature: ['Hmph.'],
+  back: ["I'm back!", "Ha! I'm back!", 'Good as new!', "Time's up! I'm back!"],
+  fresh: ["I'm back!", "Ha! I'm back!", 'Good as new!'], // health reset by switching difficulty (no time ran out)
 };
 
 // title: [male, female] shown in the creator and used as the default name.

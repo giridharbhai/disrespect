@@ -64,4 +64,22 @@ export class HealthBar {
     this.c.x = this.scene.scale.width / 2;
     t.add({ targets: this.c, x: this.c.x + 8, duration: 40, yoyo: true, repeat: 2 });
   }
+
+  /** Back to full health: the bar grows back up smoothly. */
+  refill() {
+    const t = this.scene.tweens;
+    t.killTweensOf(this);
+    this.value = 1;
+    this.trailValue = 0;
+    t.add({
+      targets: this,
+      shown: 1,
+      duration: 700,
+      ease: 'Quad.easeOut',
+      onUpdate: () => {
+        this.pct.setText(`${Math.round(this.shown * 100)}%`);
+        this.draw();
+      },
+    });
+  }
 }

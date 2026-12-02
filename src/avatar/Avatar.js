@@ -413,6 +413,20 @@ export class Avatar extends Phaser.GameObjects.Container {
     this.setExpression(expressionFor(hits));
   }
 
+  /** All better: bruises, plasters and messy clothes fade away and the smug face returns. */
+  heal() {
+    if (this.ko) return;
+    for (const g of Object.values(this.damage)) {
+      if (!g.visible) continue;
+      this.scene.tweens.add({ targets: g, alpha: 0, duration: 400, onComplete: () => g.setVisible(false).setAlpha(1) });
+    }
+    if (this.tie && this.tieKnocked) {
+      this.tieKnocked = false;
+      this.scene.tweens.add({ targets: this.tie, angle: 0, duration: 400, ease: 'Back.easeOut' });
+    }
+    this.setExpression(expressionFor(0));
+  }
+
   /** Health is gone: he keels over, X-eyed, tongue out, stars circling. */
   knockOut() {
     if (this.ko) return;

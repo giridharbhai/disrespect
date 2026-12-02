@@ -125,6 +125,7 @@ export class Thrower {
     const duration = Phaser.Math.Clamp(700 - speed * 70, 280, 600);
     const power = Phaser.Math.Clamp(speed / 2, 0.5, 4); // for bigger reactions on hard throws
     const heading = Math.atan2(dir.y, dir.x);
+    this.scene.events.emit('throw'); // e.g. starts the round clock
     // The person may fight back (dodge, block, catch) if this one is going to hit.
     const plan = this.fight ? this.fight.planThrow({ aim, duration, willHit: !!this.avatar.hitTest(aim.x, aim.y) }) : null;
     // Each item can have its own throw sound; the rest get the plain whoosh.
