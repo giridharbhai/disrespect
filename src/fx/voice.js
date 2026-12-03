@@ -2,6 +2,7 @@
 // Browser: Web Speech API. (The Android/iOS app will need a text-to-speech
 // plugin, because app web views don't include this API. Added in step 8.)
 import { settings } from '../save/settings.js';
+import { audio, resumeAudio } from './sound.js';
 
 // ---- Tuning knobs ----
 // Keep these near 1: bending pitch or speed far from normal makes voices sound robotic.
@@ -16,6 +17,7 @@ const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
 // Dev only: ?voicedebug shows a diagnostics label. Declared up here because loadVoices() runs right away.
 // Works on the published site too (add ?voicedebug to the address), to check which voice is used.
 const DEBUG = typeof location !== 'undefined' && location.search.includes('voicedebug');
+let lastEvent = 'none yet'; // for the label
 let candidates = []; // best-sounding first
 const broken = new Map(); // voiceURI -> time it was dropped (voices that keep failing; tried again after a while)
 const RETRY_BROKEN_MS = 60000;
@@ -134,8 +136,12 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
     if (v) failures.delete(v.voiceURI); // it works: forget earlier hiccups
     diag({ v, event: `started after ${ms()}ms` });
   };
-  u.onend = () => diag({ v, event: `finished after ${ms()}ms` });
+  u.onend = () => {
+    resumeAudio(); // iPhone: give the sound effects and music their audio back
+    diag({ v, event: `finished after ${ms()}ms` });
+  };
   u.onerror = (e) => {
+    resumeAudio();
     if (e.error === 'interrupted' || e.error === 'canceled') return;
     diag({ v, event: `ERROR "${e.error}" after ${ms()}ms` });
     // Only blame the voice for voice problems. "not-allowed" (no tap yet) and the like
@@ -171,6 +177,7 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
 
 function diag({ v = currentVoice(), event }) {
   if (!DEBUG || !synth) return;
+  lastEvent = event;
   if (!label) {
     label = document.createElement('div');
     label.style.cssText =
@@ -187,5 +194,18 @@ function diag({ v = currentVoice(), event }) {
     `top: ${candidates.slice(0, 4).map((c) => `${c.name} (${score(c)})`).join(' / ')}\n` +
     `using: ${name}\n` +
     `last: ${event} | speaking=${synth.speaking} pending=${synth.pending} paused=${synth.paused}\n` +
+    `settings: speech=${settings.speech} sound=${settings.sound} music=${settings.music}
+` +
+    `audio: ${audioState()} | session: ${navigator.audioSession ? navigator.audioSession.type : 'n/a'}
+` +
     `(tap here to test the default voice)`;
 }
+
+/** The sound effects' audio state (running / suspended / interrupted), for the label. */
+function audioState() {
+  const a = audio();
+  return a ? a.ctx.state : 'not set up';
+}
+
+// Keep the label fresh (audio state changes on taps).
+if (DEBUG) setInterval(() => diag({ event: lastEvent }), 1000);

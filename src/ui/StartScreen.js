@@ -50,19 +50,24 @@ export class FirstTapLayer {
 }
 
 export class StartScreen {
-  /** onTap runs INSIDE the real tap: it must speak an audible line right away. */
-  constructor(onTap) {
+  /**
+   * onTap runs INSIDE the real tap: it must speak an audible line right away.
+   * background: the layer's colour; the menu uses 'transparent' so the menu shows through (GT).
+   */
+  constructor(onTap, { background = 'rgba(27,27,36,.55)', bottom = false } = {}) {
     const el = document.createElement('div');
     el.style.cssText = [
       'position:fixed', 'inset:0', 'z-index:20', 'cursor:pointer',
-      'display:flex', 'flex-direction:column', 'align-items:center', 'justify-content:center',
-      'background:rgba(27,27,36,.55)', 'color:#fff', 'user-select:none', '-webkit-user-select:none',
+      'display:flex', 'flex-direction:column', 'align-items:center', `justify-content:${bottom ? 'flex-end' : 'center'}`,
+      bottom ? 'padding-bottom:2vh' : '', 'box-sizing:border-box',
+      `background:${background}`, 'color:#fff', 'user-select:none', '-webkit-user-select:none',
       '-webkit-tap-highlight-color:transparent', 'font-family:"Arial Black",Arial,sans-serif',
     ].join(';');
     el.innerHTML = `
       <style>@keyframes ds-pulse { 50% { transform: scale(1.08); } }</style>
-      <div style="font-size:min(11vw,6vh);-webkit-text-stroke:2px #2b2b35;animation:ds-pulse 1.2s ease-in-out infinite">TAP TO START</div>
-      <div style="font:bold min(5vw,2.8vh) Arial,sans-serif;margin-top:2vh">Turn your sound on</div>`;
+      ${bottom ? '' : '<div style="height:0"></div>'}
+      <div style="font-size:${bottom ? 'min(6.5vw,3.6vh)' : 'min(11vw,6vh)'};color:${bottom ? '#ffd34d' : '#fff'};-webkit-text-stroke:${bottom ? '3px' : '2px'} #2b2b35;paint-order:stroke fill;animation:ds-pulse 1.2s ease-in-out infinite">TAP TO START</div>
+      <div style="font:bold ${bottom ? 'min(3.6vw,2vh)' : 'min(5vw,2.8vh)'} Arial,sans-serif;margin-top:${bottom ? '0' : '2vh'};color:${bottom ? '#8a5a3b' : '#fff'}">Turn your sound on</div>`;
     document.body.appendChild(el);
 
     el.addEventListener('click', () => {

@@ -233,6 +233,14 @@ Win = "YOU BEAT YOURSELF!" / "Inner peace unlocked!". Items: pillow, egg, dodgeb
 MENU MUSIC (GT, 2026-12-03): "revenge" only (GT picked it out of 7 tries; the rest deleted), made in code in
 `src/fx/music.js` (MELODY, BASS_ROOTS, BPM 84: pulse bass, glass bell, heartbeat, tick; no pads/noise: GT disliked
 those). Plays on menu, story map, Free play gallery/creator; stopped in fights. Settings > Music (on by default).
+TAP TO START (GT, 2026-12-03): the menu now opens with a see-through TAP TO START layer (StartScreen with
+{ background: 'transparent', bottom: true }, yellow text under the buttons). Its tap says "Revenge time!" (speech
+unlock) and starts sound + music; the menu no longer uses FirstTapLayer (still in StartScreen.js, unused).
+IPHONE AUDIO (GT tested 2026-12-03): do NOT set navigator.audioSession to 'playback' (it plays through the
+silent switch but then iPhone pauses web audio while speech plays: hit sounds got cut). Normal session:
+speech + effects + music together; silent switch mutes all (web speech can't beat the switch anyway).
+After each spoken line resumeAudio() (sound.js) asks for the audio back. Don't resume before every effect:
+that cut speech off mid-line. `?voicedebug` label also shows settings + audio state.
 DEV ONLY (GT, 2026-12-03): on the dev server every locked face on the map can be tapped (to test any
 person); the live site / app keep locks.
 SKIP button (GT, 2026-12-03): top-right on every Paths fight; counts the person as beaten (normal K.O. +

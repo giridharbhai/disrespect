@@ -29,6 +29,13 @@ export function audio() {
   return master ? { ctx, master, noiseBuffer } : null;
 }
 
+/**
+ * iPhone audio session: left on the normal setting on purpose. 'playback' would play through the
+ * silent switch, but then the iPhone pauses game sounds whenever a line is spoken, so hit sounds
+ * got cut (GT tested, 2026-12-03). Normal: sounds and speech play together; the silent switch mutes.
+ */
+// (so there is no audioSession setting here)
+
 function unlockAudio() {
   if (ctx.state === 'running') return;
   ctx.resume();
@@ -41,6 +48,15 @@ function unlockAudio() {
 
 function ready() {
   return settings.sound && ctx && ctx.state === 'running'; // Sound effects off in settings: play nothing
+}
+
+/**
+ * Ask for the audio back. iPhones pause web audio ('interrupted') while the device speaks a
+ * line, and don't always give it back by themselves. Called after every spoken line.
+ */
+export function resumeAudio() {
+  if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+  ctx.resume().catch(() => {});
 }
 
 /** Gain envelope: quick (or slow) rise, then fade out. */

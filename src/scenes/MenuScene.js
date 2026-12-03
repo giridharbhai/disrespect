@@ -6,7 +6,7 @@ import { loadAvatars } from '../save/avatars.js';
 import { initSound } from '../fx/sound.js';
 import { speak } from '../fx/voice.js';
 import { makeButton } from '../ui/Button.js';
-import { started, FirstTapLayer } from '../ui/StartScreen.js';
+import { started, StartScreen } from '../ui/StartScreen.js';
 import { SettingsPanel } from '../ui/SettingsPanel.js';
 import { pathStates } from '../paths/progress.js';
 
@@ -58,25 +58,15 @@ export class MenuScene extends Phaser.Scene {
     this.events.on('progressReset', () => this.pathsButton.sub.setText(pathsProgress()));
     this.events.once('shutdown', () => this.events.off('progressReset'));
 
-    // First visit: an invisible page layer catches the first tap, so sound and speech
-    // get unlocked inside a real tap (see StartScreen.js), then passes it to the button under it.
+    // First visit: a see-through TAP TO START layer over the menu (GT). Its tap unlocks
+    // sound, music and speech inside a real tap (see StartScreen.js).
     this.firstTap();
-    // The gear says nothing, so after its panel the next tap still has to unlock speech.
-    this.events.on('settingsClosed', () => this.firstTap());
-    this.events.once('shutdown', () => this.events.off('settingsClosed'));
   }
 
-  /** Until speech is unlocked: catch the next tap on a page layer (see StartScreen.js). */
+  /** Until speech is unlocked: TAP TO START over the menu (transparent, the menu shows through). */
   firstTap() {
     if (started) return;
-    new FirstTapLayer(this, (x, y) => {
-      // The button's own tap size (getBounds would measure its drawing, which can be just a point).
-      const b = this.buttons.find((btn) => Math.abs(x - btn.x) <= btn.width / 2 && Math.abs(y - btn.y) <= btn.height / 2);
-      const line = b ? b.greeting : 'Who annoys you today?';
-      if (line) speak(line); // audible line inside the tap
-      if (b) b.emit('pointerup');
-      return !!line; // silent (the gear): speech still locked
-    });
+    new StartScreen(() => speak('Revenge time!'), { background: 'transparent', bottom: true }); // audible line inside the tap
   }
 
   /** A big mode button with a small second line. `greeting` is spoken if it is the very first tap. */
