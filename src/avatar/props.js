@@ -34,7 +34,7 @@ export function phone(scene) {
   return g;
 }
 
-export function book(scene, text = 'MATHS', color = 0xd33a2c) {
+export function book(scene, text = 'MATH', color = 0xd33a2c) {
   const c = scene.add.container(0, 0);
   const g = scene.add.graphics();
   box(g, 0xffffff, -36, -44, 76, 92, 4);
@@ -448,4 +448,71 @@ export function notification(scene, text) {
   c.add(g);
   label(scene, c, 22, 0, text, 20, '#2b2b35');
   return c;
+}
+
+/** Grandma's knitting: two needles and a ball of yarn. */
+export function knitting(scene) {
+  const g = scene.add.graphics();
+  g.lineStyle(5, 0xb07a4f);
+  g.lineBetween(-40, -40, 30, 30);
+  g.lineBetween(40, -40, -30, 30);
+  g.fillStyle(0xd98cb3);
+  g.fillCircle(0, 20, 28);
+  g.lineStyle(3, OUTLINE);
+  g.strokeCircle(0, 20, 28);
+  g.lineStyle(2, 0xb05a87);
+  g.beginPath();
+  g.arc(0, 20, 18, 0.3, 2.6);
+  g.strokePath();
+  return g;
+}
+
+/** A plate piled with food (Grandma's "EAT!"). */
+export function foodPlate(scene) {
+  const c = scene.add.container(0, 0);
+  const g = scene.add.graphics();
+  g.fillStyle(0xffffff);
+  g.fillEllipse(0, 20, 170, 60);
+  g.lineStyle(4, OUTLINE);
+  g.strokeEllipse(0, 20, 170, 60);
+  g.fillStyle(0xf0c040); // spaghetti
+  g.fillEllipse(0, 2, 120, 56);
+  g.fillStyle(0xd33a2c); // sauce
+  g.fillEllipse(0, -6, 70, 30);
+  g.fillStyle(0x8b5a2b); // meatballs
+  for (const [x, y] of [[-30, -8], [0, -20], [28, -6]]) g.fillCircle(x, y, 14);
+  c.add(g);
+  return c;
+}
+
+/** A letter in an envelope. */
+export function envelope(scene) {
+  const g = scene.add.graphics();
+  box(g, 0xffffff, -40, -26, 80, 52, 4);
+  g.lineStyle(3, OUTLINE);
+  g.lineBetween(-40, -26, 0, 4);
+  g.lineBetween(40, -26, 0, 4);
+  g.fillStyle(0xd33a2c);
+  g.fillRect(22, -20, 12, 14); // stamp
+  return g;
+}
+
+/** A coach's whistle on a cord. */
+export function whistle(scene) {
+  const g = scene.add.graphics();
+  box(g, 0xc0c4cc, -26, -14, 44, 28, 12);
+  box(g, 0xc0c4cc, 10, -14, 26, 14, 3);
+  g.fillStyle(OUTLINE);
+  g.fillCircle(-6, 0, 6);
+  return g;
+}
+
+/** A big torch / flashlight. */
+export function flashlight(scene) {
+  const g = scene.add.graphics();
+  box(g, 0x2b2b35, -14, -10, 28, 70, 6);
+  box(g, 0xffd34d, -22, -34, 44, 28, 6);
+  g.fillStyle(0xfff6b0);
+  g.fillEllipse(0, -34, 36, 10);
+  return g;
 }

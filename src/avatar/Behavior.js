@@ -46,6 +46,11 @@ const BUSY = {
   professor: (s) => P.pointer(s),
   manager: (s) => P.tablet(s),
   hr: (s) => P.clipboard(s, 'HR'),
+  grandma: (s) => P.knitting(s),
+  mailman: (s) => P.envelope(s),
+  coach: (s) => P.clipboard(s, 'LAPS'),
+  security: (s) => P.flashlight(s),
+  it: (s) => P.mug(s, '404'),
   you: (s) => P.phone(s),
 };
 
@@ -53,7 +58,7 @@ const BUSY = {
 const SHIELDS = {
   boss: { color: 0x7a4b2b, text: 'TPS' },
   colleague: { color: 0x7a8aa0, text: 'REPORT' },
-  teacher: { color: 0xd33a2c, text: 'MATHS', w: 180, h: 220 },
+  teacher: { color: 0xd33a2c, text: 'MATH', w: 180, h: 220 },
   parent: { color: 0xe9e7df, text: 'NEWS', textColor: '#2b2b35' },
   grandparent: { color: 0xe9e7df, text: 'NEWS', textColor: '#2b2b35' },
   sibling: { color: 0x6a8fc7, text: '' }, // a sofa cushion
@@ -82,6 +87,11 @@ const SHIELDS = {
   professor: { color: 0x2b2b35, text: 'THESIS', w: 200, h: 230 },
   manager: { color: 0x555b6e, text: 'AGENDA' },
   hr: { color: 0xd33a2c, text: 'POLICY', w: 200, h: 230 },
+  grandma: { color: 0xd98cb3, text: 'KNITTING' }, // her knitting basket
+  mailman: { color: 0x6fa0d8, text: 'MAIL' }, // the mailbag
+  coach: { color: 0x3d8fe0, text: 'GYM MAT', w: 200, h: 230 },
+  security: { color: 0xd33a2c, text: 'STOP', round: true }, // a stop sign
+  it: { color: 0x2b2b35, text: 'MONITOR', w: 240, h: 170 },
   you: { color: 0xcfe9f7, text: 'MIRROR', textColor: '#2b2b35', w: 200, h: 240 }, // and it bounces your throw back
 };
 
@@ -842,6 +852,67 @@ const SIGNATURES = {
       s.time.delayedCall(i * 400, () => !b.avatar.ko && burst(b, w, [0x9b59b6, 0x3d8fe0, 0xff7aa8][i], '#ffffff', -40 - i * 50, (i - 1) * 160));
     });
     return 2400;
+  },
+
+  // "You look too thin! EAT!": a plate piled with spaghetti flies at your screen.
+  grandma(b) {
+    flyToScreen(b, P.foodPlate(b.scene), 200, 2.2);
+    b.scene.time.delayedCall(500, () => !b.avatar.ko && burst(b, 'EAT! EAT!', 0xd98cb3, '#ffffff', -60));
+    return 2400;
+  },
+
+  // Drops your letter in a puddle: "Not my problem!"
+  mailman(b) {
+    const s = b.scene;
+    const a = b.avatar;
+    const x = a.x + 170;
+    const y = s.floorY + 40;
+    const puddle = s.add.ellipse(x, y, 190, 46, 0x6fa0d8, 0.85).setDepth(3).setScale(0);
+    s.tweens.add({ targets: puddle, scale: 1, duration: 300 });
+    const hand = a.upper.getWorldTransformMatrix().transformPoint(a.look.bodyWidth / 2 + 14, -80);
+    const env = P.envelope(s).setPosition(hand.x, hand.y).setDepth(4);
+    s.tweens.add({
+      targets: env, x, y: y - 6, angle: 200, duration: 600, delay: 250, ease: 'Quad.easeIn',
+      onComplete: () => sfx.splash(),
+    });
+    s.time.delayedCall(900, () => !a.ko && burst(b, 'NOT MY PROBLEM!', 0x6fa0d8, '#ffffff', -60));
+    s.tweens.add({ targets: [puddle, env], alpha: 0, delay: 2600, duration: 400, onComplete: () => { puddle.destroy(); env.destroy(); } });
+    return 2600;
+  },
+
+  // Blows the whistle: "DROP AND GIVE ME 20!"
+  coach(b) {
+    const a = b.avatar;
+    const w = b.pop(a.head, P.whistle(b.scene), 40, 130, 1.4);
+    sfx.whistle();
+    b.scene.time.delayedCall(500, () => !a.ko && burst(b, 'DROP AND GIVE ME 20!', 0xd33a2c, '#ffffff', -60));
+    b.later(w, 1200);
+    return 2400;
+  },
+
+  // Parking tickets for you: "You can't park here!"
+  security(b) {
+    flyToScreen(b, P.slip(b.scene, 'TICKET!'), 200, 2.2, { x: 260, y: 520, angle: -8 });
+    flyToScreen(b, P.slip(b.scene, 'TICKET!'), 700, 2.2, { x: 470, y: 640, angle: 6 });
+    b.scene.time.delayedCall(300, () => !b.avatar.ko && burst(b, "YOU CAN'T PARK HERE!", 0x2b2b35, '#ffd34d', -60));
+    return 2700;
+  },
+
+  // "Have you tried turning it off and on again?" Your screen goes black, then reboots.
+  it(b) {
+    const s = b.scene;
+    burst(b, 'TURN IT OFF AND ON!', 0x3aa35b, '#ffffff', -60);
+    const dark = s.add.rectangle(s.scale.width / 2, s.scale.height / 2, s.scale.width, s.scale.height, 0x000000, 0).setDepth(20);
+    const t = s.add.text(s.scale.width / 2, 600, 'REBOOTING...', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '48px', color: '#3aa35b' })
+      .setOrigin(0.5).setDepth(21).setAlpha(0);
+    s.time.delayedCall(900, () => {
+      if (b.avatar.ko) return;
+      sfx.click();
+      dark.fillAlpha = 1;
+      t.setAlpha(1);
+    });
+    s.tweens.add({ targets: [dark, t], alpha: 0, delay: 1900, duration: 300, onComplete: () => { dark.destroy(); t.destroy(); } });
+    return 2600;
   },
 
   // Finger to the lips: SHHHHH!

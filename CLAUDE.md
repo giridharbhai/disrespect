@@ -113,6 +113,9 @@ Timed rounds (GT, 2026-12-02): EASY 30s / MEDIUM 20s / HARD 10s, button at the t
 (tap to change, remembered). Clock starts on the first throw. Time up = full health, damage gone,
 "I'm back!" (line key `back`); next throw starts a new clock. Code: StageScene (LEVELS), `src/ui/TimerBar.js`.
 Dev: `&level=0|1|2`, `window.__stage.timeUp()`.
+TO FIX LATER (GT, 2026-12-03): the swipe still feels wrong on the phone (up-left throws sometimes went straight;
+also lag in Mayhem). Tried: direction from the whole swipe: GT said it made everything worse, so it was UNDONE (Thrower.handleSwipe
+is back to the original last-120ms flick). Mayhem pre-draws 6 targets (POOL_SIZE). Investigate on the phone with GT.
 TO FIX LATER (GT, 2026-12-02): voice still sounds robotic on iPhone Chrome (Apple engine, "Samantha").
 Done so far: normal pitch/speed on Apple, novelty voices avoided, good Apple voices preferred,
 a voice is only dropped after 3 failed lines (retried after 1 min). PC Chrome is fine (Google UK English Male).
@@ -157,6 +160,10 @@ Two modes on the first screen: PATHS (new) and FREE PLAY (today's game: gallery 
 No collection book. 5 paths, in this order; beat all 5 people on a path to unlock the next.
 Each path has 5 people, easiest first, each harder than the last.
 The list must be ONE simple editable list (add / remove / rename / reorder people and paths easily).
+NEW PEOPLE (GT, 2026-12-03, BUILT): 6 per chapter now (31 with YOU). Added: GRANDMA (after Dad; parlor room; plate of
+spaghetti "EAT! EAT!"), MAILMAN (Neighborhood 1st; street; letter in a puddle "NOT MY PROBLEM!"), PE COACH (School 4th;
+gym; whistle "DROP AND GIVE ME 20!"), SECURITY (sticker I AM CAMPUS SECURITY; University 1st; parking lot; TICKET! slips),
+IT GUY (Work 2nd; server room; screen goes black "REBOOTING..."). Types grandma/mailman/coach/security/it; new sfx whistle.
 - HOME: Sister, Brother, Mom, Dad, Grandpa
 - NEIGHBORHOOD: Best friend, Delivery guy, Landlord, Noisy neighbor, HOA Karen
 - SCHOOL: Lunch lady, English teacher, Math teacher, Principal, Bully
@@ -233,9 +240,28 @@ Win = "YOU BEAT YOURSELF!" / "Inner peace unlocked!". Items: pillow, egg, dodgeb
 MENU MUSIC (GT, 2026-12-03): "revenge" only (GT picked it out of 7 tries; the rest deleted), made in code in
 `src/fx/music.js` (MELODY, BASS_ROOTS, BPM 84: pulse bass, glass bell, heartbeat, tick; no pads/noise: GT disliked
 those). Plays on menu, story map, Free play gallery/creator; stopped in fights. Settings > Music (on by default).
-TAP TO START (GT, 2026-12-03): the menu now opens with a see-through TAP TO START layer (StartScreen with
-{ background: 'transparent', bottom: true }, yellow text under the buttons). Its tap says "Revenge time!" (speech
-unlock) and starts sound + music; the menu no longer uses FirstTapLayer (still in StartScreen.js, unused).
+AMERICAN ENGLISH ONLY (GT, 2026-12-03): no Indian or British words in lines or labels (no chappal, maths, mum...):
+use American terms (flip-flop, math, mom).
+NO "VILLAIN" ON SCREEN (GT, 2026-12-03): players may pick parents/friends. Player text says target/everyone:
+tabs STORY TARGETS / CUSTOM TARGETS; menu taglines "get even with everyone", "pick your target or make your own".
+Code names like VillainsScene are fine.
+RAGE ROOM (GT, 2026-12-03; was FREE PLAY): menu button RAGE ROOM opens the last-used tab (`src/ui/RageTabs.js`):
+STORY VILLAINS (`src/scenes/VillainsScene.js`, all 26 Story people, all unlocked, scrolling, grouped by chapter) and
+MY VILLAINS (GalleryScene, custom ones + CUSTOMIZE). Stage rage mode (`this.rage` = not Story): no timer, no K.O.,
+HITS counter instead of health, fully battered after 18 hits (damage capped at 9), RESET heals. All 25 items.
+Other modes agreed (GT, 2026-12-03), not built yet:
+- TIME ATTACK (BUILT 2026-12-03, not yet tested in a browser: test browser kept closing): menu pick('time') sets
+  pickMode (RageTabs.js); Stage data { timeAttack, bestKey }; scores in `src/save/best.js`. Same picker as Rage Room (STORY VILLAINS / MY VILLAINS tabs, title TIME ATTACK). 60s clock starts on the
+  first throw, count hits, no K.O. End: "N HITS!", BEST SCORE PER VILLAIN (saved), PLAY AGAIN / PICK ANOTHER.
+- MAYHEM (BUILT 2026-12-03, untested in a browser: `src/scenes/MayhemScene.js`; tuning at its top: LIVES, pace(),
+  BACK/FRONT rows + SPOTS; Thrower.pickTarget picks who was hit; best score key 'mayhem'): no picker, starts right away. Random mix of villains (Story + your own) pop up from behind desks/doors/
+  windows, stay a moment, duck. Hit before they duck = +1. Duck unhit = escaped: 5 lives (hearts); 5 escapes =
+  "THEY GOT AWAY!" + score + best score, PLAY AGAIN. Speeds up as you score (faster, shorter, several at once).
+  NO fight-back at all in Mayhem (no block/dodge/catch/throw-back: GT found it unfair).
+Menu has all 4 modes as full-width buttons (GT; soonBadge(), comingSoon() pop-up until built).
+FIRST TAP (GT, 2026-12-03): TAP TO START was tried, then removed (GT: useless). The menu uses the invisible
+FirstTapLayer again: the first tap anywhere says "Revenge time!" (speech unlock), starts sound + music, and presses
+the button under the finger (the gear stays silent; the layer comes back after its panel). Menu is silent until then.
 IPHONE AUDIO (GT tested 2026-12-03): do NOT set navigator.audioSession to 'playback' (it plays through the
 silent switch but then iPhone pauses web audio while speech plays: hit sounds got cut). Normal session:
 speech + effects + music together; silent switch mutes all (web speech can't beat the switch anyway).

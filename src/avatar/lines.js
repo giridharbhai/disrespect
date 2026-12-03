@@ -34,7 +34,7 @@ export const COMMON = {
   signature: ['Hmph.'],
   back: ["I'm back!", "Ha! I'm back!", 'Good as new!', "Time's up! I'm back!"],
   fresh: ["I'm back!", "Ha! I'm back!", 'Good as new!'], // health reset by switching difficulty (no time ran out)
-  slipperFace: ['Not the chappal!', 'OW! My face!', 'You threw a SLIPPER?!'],
+  slipperFace: ['Not the flip-flop!', 'OW! My face!', 'You threw a SLIPPER?!'],
   slipperBody: ['Hey! That was my slipper!', 'Ow! Stop that!'],
   remoteHead: ['I was watching that!', 'Ow! Where did the batteries go?', 'Give me back the remote!'],
   remoteBody: ['Hey! My show!', 'Who took the remote?!'],
@@ -408,6 +408,51 @@ export const PACKS = {
       greet: ["She's busy. Forever.", "Um, who invited you?", 'Gross.'],
       ko: ["I'm telling everyone...", 'OMG... rude...'],
       miss: ['LOL! Missed!', 'OMG, that was SO bad.'],
+    },
+  },
+  grandma: {
+    paths: true, title: ['Grandma', 'Grandma'], tag: 'YOUR', voice: { pitch: 0.15, rate: -0.15 },
+    lines: {
+      signature: ['You look too thin! EAT!', 'Have another plate, sweetie!', 'Eat! Eat! EAT!'],
+      greet: ["Oh, look how big you've grown!", 'Come here, let me pinch those cheeks!', 'Did you eat today?'],
+      ko: ['Oh my... I need a little nap...', 'My knitting... ouch...'],
+      miss: ['Missed! Are you eating enough?', 'Oh dear, even my aim is better!'],
+    },
+  },
+  mailman: {
+    paths: true, title: ['Mailman', 'Mail carrier'], tag: 'THE', voice: { rate: 0.05 },
+    lines: {
+      signature: ['Not my problem!', 'Oops. Your mail is in a puddle.', 'Sign here. No, there. Too late!'],
+      greet: ['Got some bills for you!', 'More bills! Enjoy!', 'Your package? Never heard of it.'],
+      ko: ['Return... to sender...', 'Mail... delayed...'],
+      miss: ['Missed! Just like your packages!', 'Ha! Wrong address!'],
+    },
+  },
+  coach: {
+    paths: true, title: ['PE Coach', 'PE Coach'], tag: 'THE', voice: { pitch: -0.05, rate: 0.1 },
+    lines: {
+      signature: ['Drop and give me twenty!', 'Hustle! Hustle! Hustle!', 'Ten more laps!'],
+      greet: ['Warm up first, rookie!', 'I can hear you breathing from here!', 'Faster! Faster!'],
+      ko: ['Time... out...', 'Benched... for the season...'],
+      miss: ['Missed! Ten laps!', 'Terrible form! Again!'],
+    },
+  },
+  security: {
+    paths: true, title: ['Campus security', 'Campus security'], tag: 'CAMPUS', voice: { pitch: -0.1 },
+    lines: {
+      signature: ["You can't park here!", 'Ticket! And another ticket!', 'Show me your student card!'],
+      greet: ['Halt! Student card, please.', 'I am watching you.', 'Nobody gets past me.'],
+      ko: ['Radio... for backup...', 'Off... duty...'],
+      miss: ['Missed! Nice try, troublemaker!', 'Ha! Security wins!'],
+    },
+  },
+  it: {
+    paths: true, title: ['IT guy', 'IT support'], tag: 'THE', voice: { rate: -0.05 },
+    lines: {
+      signature: ['Have you tried turning it off and on again?', 'Did you restart it?', 'Works on my machine.'],
+      greet: ['Ticket number, please.', 'Did you click the link again?', 'Your password expired. Again.'],
+      ko: ['Rebooting...', 'Blue... screen...'],
+      miss: ['Missed! User error.', 'Ha! Did you try aiming?'],
     },
   },
   librarian: {

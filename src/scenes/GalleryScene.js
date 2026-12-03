@@ -6,14 +6,16 @@ import { initSound, sfx } from '../fx/sound.js';
 import { speak } from '../fx/voice.js';
 import { StartScreen, started } from '../ui/StartScreen.js';
 import { makeButton } from '../ui/Button.js';
+import { drawRageTabs, pickMode, pickTitle } from '../ui/RageTabs.js';
+import { getBest } from '../save/best.js';
 
 const OUTLINE = 0x2b2b35;
 const CARD_W = 310;
 const CARD_H = 340;
 // Card centres: 2 columns x 3 rows.
-const SLOTS = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 360 + (i % 2 ? 170 : -170), y: 360 + Math.floor(i / 2) * 370 }));
+const SLOTS = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 360 + (i % 2 ? 170 : -170), y: 375 + Math.floor(i / 2) * 360 }));
 
-// FREE PLAY: your saved people as cards. Tap one to throw at them, EDIT to change them,
+// RAGE ROOM > MY VILLAINS: your saved people as cards. Tap one to throw at them, CUSTOMIZE to change them,
 // or "+ NEW" to make someone.
 export class GalleryScene extends Phaser.Scene {
   constructor() {
@@ -27,11 +29,9 @@ export class GalleryScene extends Phaser.Scene {
 
     this.add.rectangle(width / 2, height / 2, width, height, 0xf2e6c9);
     this.add
-      .text(width / 2, 70, 'DISRESPECT', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '56px', color: '#2b2b35' })
+      .text(width / 2, 60, pickTitle(), { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '56px', color: '#ffd34d', stroke: '#2b2b35', strokeThickness: 10 })
       .setOrigin(0.5);
-    this.add
-      .text(width / 2, 135, 'Who annoys you today?', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '32px', color: '#8a5a3b' })
-      .setOrigin(0.5);
+    drawRageTabs(this, 'Gallery', 150); // RAGE ROOM tabs: STORY TARGETS / CUSTOM TARGETS
 
     const list = loadAvatars();
     list.forEach((a, i) => this.makeCard(SLOTS[i], a));
@@ -44,7 +44,7 @@ export class GalleryScene extends Phaser.Scene {
     // Back to the start menu.
     makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Menu'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 }).setDepth(10);
 
-    if (!started) new StartScreen(() => speak('Who annoys you today?')); // (only if opened without the menu)
+    if (!started) new StartScreen(() => speak('Revenge time!')); // (only if opened without the menu)
   }
 
   cardBox(slot, fill, dashed = false) {
@@ -67,8 +67,11 @@ export class GalleryScene extends Phaser.Scene {
     const hit = this.add.zone(slot.x, slot.y, CARD_W, CARD_H).setInteractive({ useHandCursor: true });
     hit.on('pointerup', () => {
       sfx.click();
-      this.scene.start('Stage', { look, id });
+      this.scene.start('Stage', { look, id, timeAttack: pickMode === 'time', bestKey: `mine:${id}` });
     });
+    if (pickMode === 'time' && getBest(`mine:${id}`)) { // TIME ATTACK: their best score
+      this.add.text(slot.x - CARD_W / 2 + 16, slot.y + CARD_H / 2 - 26, `BEST ${getBest(`mine:${id}`)}`, { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '20px', color: '#d33a2c' }).setOrigin(0, 0.5);
+    }
 
     // CUSTOMIZE button on the card (on top of it, so only the button gets this tap).
     makeButton(this, slot.x + CARD_W / 2 - 104, slot.y - CARD_H / 2 + 30, 192, 42, 'CUSTOMIZE', () => this.scene.start('Creator', { id, look }), {

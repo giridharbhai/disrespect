@@ -7,7 +7,7 @@ const SOLE = 0xd33a2c;
 const STRAP = 0x3d8fe0;
 
 /**
- * Slipper (chappal): THWACK!
+ * Slipper / flip-flop: THWACK!
  * Head/eye hit: a big jolt and a red slipper-shaped mark on the face that slowly fades.
  * Body hit: a dusty sole print on the clothes.
  * Then it bounces off and lands on the floor.

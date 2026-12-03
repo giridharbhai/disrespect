@@ -35,6 +35,10 @@ export const ROOMS = [
   { value: 'meeting', label: 'Meeting room' },
   { value: 'ceo', label: "CEO's office" },
   { value: 'night', label: 'Bedroom at 3 a.m.' },
+  { value: 'parlor', label: "Grandma's room" },
+  { value: 'gym', label: 'School gym' },
+  { value: 'parking', label: 'Parking lot' },
+  { value: 'server', label: 'Server room' },
 ];
 
 /** The room that fits each type, used when the room is "Auto". */
@@ -45,6 +49,7 @@ const BY_TYPE = {
   sister: 'bedroom', mom: 'kitchen', dad: 'garage', delivery: 'doorstep', landlord: 'hallway', hoa: 'street',
   lunchLady: 'cafeteria', english: 'englishClass', math: 'mathClass', principal: 'principal', bully: 'playground',
   roommate: 'dorm', crush: 'quad', bff: 'cafe', librarian: 'library', professor: 'lecture', manager: 'meeting', hr: 'office', you: 'night', friend: 'cafe', ex: 'cafe', customer: 'shop', karen: 'shop',
+  grandma: 'parlor', mailman: 'street', coach: 'gym', security: 'parking', it: 'server',
 };
 
 export function roomFor(look) {

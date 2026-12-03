@@ -12,6 +12,7 @@ import { showAd, SKIP_LABEL } from '../ads/ads.js';
 import { HealthBar } from '../ui/HealthBar.js';
 import { TimerBar } from '../ui/TimerBar.js';
 import { EndScreen } from '../ui/EndScreen.js';
+import { getBest, saveScore } from '../save/best.js';
 import { drawRoom, roomFor, FLOOR_Y } from './rooms.js';
 import { Behavior } from '../avatar/Behavior.js';
 import { markBeaten, isBeaten } from '../save/progress.js';
@@ -22,6 +23,7 @@ const PERSON_SCALE = 0.75; // size of the person on the stage
 const HITS_TO_KO = 10; // Free play: each hit takes 10% of his health (Paths mode: see paths/difficulty.js)
 
 // Timed rounds: knock them out before the clock runs out, or they're back to full health.
+const TIME_ATTACK_SECONDS = 60; // TIME ATTACK round length (GT)
 const LEVELS = [
   { label: 'EASY', seconds: 30, color: 0x4cc35a },
   { label: 'MEDIUM', seconds: 20, color: 0xffd34d },
@@ -51,6 +53,11 @@ export class StageScene extends Phaser.Scene {
 
     // Paths mode: who this is on the road, and how hard they are.
     this.paths = data.paths; // { id } when playing Paths mode
+    this.rage = !this.paths; // RAGE ROOM: no timer, no K.O., a hit counter instead of health (GT)
+    this.backTo = data.from || 'Gallery'; // the RAGE ROOM tab they came from
+    this.timeAttack = !!data.timeAttack; // TIME ATTACK: like the Rage Room, but 60 s and a best score
+    this.bestKey = data.bestKey || 'mine:' + data.id;
+    this.over = false;
     this.stop = null;
     if (this.paths) {
       const stops = pathStates().flat();
@@ -116,7 +123,7 @@ export class StageScene extends Phaser.Scene {
       this.skipButton = makeButton(this, 640, 58, 140, 64, SKIP_LABEL, () => this.skip(), { color: 0xffd34d, textColor: '#2b2b35', fontSize: 22 })
         .setDepth(30);
     }
-    else this.makeLevelButton();
+    if (this.rage) this.makeRageBar();
     this.events.on('throw', () => this.startRound());
     if (import.meta.env.DEV) window.__stage = this; // for automated tests
     this.events.once('shutdown', () => this.events.off('throw'));
@@ -128,7 +135,7 @@ export class StageScene extends Phaser.Scene {
       this.tweens.timeScale = speed;
     }
     // Back to the paths map or the gallery (above the K.O. screen too).
-    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start(this.paths ? 'Paths' : 'Gallery'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 })
+    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start(this.paths ? 'Paths' : this.backTo), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 })
       .setDepth(30);
     this.personId = data.id;
 
@@ -143,6 +150,60 @@ export class StageScene extends Phaser.Scene {
         this.time.delayedCall(50, () => (this.thrower.enabled = true)); // so the tap isn't read as a swipe
       });
     }
+  }
+
+  // ---------- RAGE ROOM: no timer, no K.O. ----------
+
+  /** A hit counter instead of the health and time bars, and a RESET button that heals them. */
+  makeRageBar() {
+    this.healthBar.c.setVisible(false);
+    if (this.timeAttack) this.timerBar.c.y = 150; // the clock goes where health was
+    else this.timerBar.c.setVisible(false);
+    this.hitText = this.add.text(360, 58, 'HITS  0', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '40px', color: '#2b2b35', stroke: '#ffffff', strokeThickness: 8 })
+      .setOrigin(0.5).setDepth(30);
+    if (this.timeAttack) {
+      this.add.text(660, 58, `BEST\n${getBest(this.bestKey)}`, { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '24px', color: '#d33a2c', stroke: '#ffffff', strokeThickness: 6, align: 'center' })
+        .setOrigin(0.5).setDepth(30);
+      return;
+    }
+    makeButton(this, 640, 58, 140, 64, 'RESET', () => this.rageReset(), { color: 0xffd34d, textColor: '#2b2b35', fontSize: 24 }).setDepth(30);
+  }
+
+  /** Every hit counts and batters them more (fully battered after 18 hits), but they never go down. */
+  rageHit() {
+    if (this.over) return; // TIME ATTACK: time is up
+    this.hits++;
+    this.hitText.setText(`HITS  ${this.hits}`);
+    this.tweens.add({ targets: this.hitText, scale: 1.25, duration: 90, yoyo: true });
+    this.avatar.setDamage(Math.min(9, Math.ceil(this.hits / 2))); // 10 would be the K.O. look
+  }
+
+  /** RESET: healed, counter back to 0. */
+  rageReset() {
+    this.hits = 0;
+    this.hitText.setText('HITS  0');
+    this.avatar.heal();
+    this.avatar.say('fresh');
+  }
+
+  /** TIME ATTACK: time is up. Score, best score (per villain), PLAY AGAIN / PICK ANOTHER. */
+  timeAttackEnd() {
+    if (this.over) return;
+    this.over = true;
+    this.roundLeft = null;
+    this.timerBar.show(0, 0);
+    this.thrower.setActive(false);
+    this.picker.setVisible(false);
+    const before = getBest(this.bestKey);
+    const newBest = saveScore(this.bestKey, this.hits);
+    this.avatar.say('timeUp');
+    const again = () => this.scene.restart({ look: this.avatar.look, id: this.personId, from: this.backTo, timeAttack: true, bestKey: this.bestKey, again: true });
+    this.time.delayedCall(700, () => new EndScreen(this, {
+      title: `${this.hits} HITS!`,
+      subtitle: newBest ? (before ? 'NEW BEST!' : 'FIRST SCORE!') : `BEST: ${before}`,
+      confetti: newBest && this.hits > 0,
+      buttons: [{ label: 'PLAY AGAIN', onTap: again }, { label: 'PICK ANOTHER', onTap: () => this.scene.start(this.backTo) }],
+    }));
   }
 
   // ---------- Timed rounds ----------
@@ -188,11 +249,13 @@ export class StageScene extends Phaser.Scene {
 
   /** Seconds for one round. */
   roundSeconds() {
+    if (this.timeAttack) return TIME_ATTACK_SECONDS;
     return this.diff ? this.diff.seconds : LEVELS[this.level].seconds;
   }
 
   startRound() {
-    if (this.roundLeft != null || this.hits >= this.hitsToKo || this.lost) return; // already running, he's down, or you lost
+    if (this.rage && !this.timeAttack) return; // RAGE ROOM: no clock
+    if (this.roundLeft != null || this.over || (!this.rage && this.hits >= this.hitsToKo) || this.lost) return; // already running, he's down, or you lost
     this.roundLeft = this.roundSeconds() * 1000;
   }
 
@@ -203,14 +266,18 @@ export class StageScene extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (this.roundLeft == null || this.hits >= this.hitsToKo) return;
+    if (this.roundLeft == null || this.over || (!this.rage && this.hits >= this.hitsToKo)) return;
     this.roundLeft -= delta * this.time.timeScale;
-    if (this.roundLeft <= 0) this.timeUp();
+    if (this.roundLeft <= 0) {
+      this.timeUp();
+      if (this.over) return; // TIME ATTACK ended: keep the clock at 0
+    }
     this.showClock();
   }
 
   /** Too slow. Free play: they shake it off and are back to full health. Paths mode: you lose. */
   timeUp() {
+    if (this.timeAttack) return this.timeAttackEnd();
     if (this.paths) return this.lose();
     this.roundLeft = null;
     this.hits = 0;
@@ -220,6 +287,7 @@ export class StageScene extends Phaser.Scene {
   }
 
   onHit() {
+    if (this.rage) return this.rageHit();
     if (this.hits >= this.hitsToKo || this.lost) return; // already down, or time ran out
     this.hits++;
     this.healthBar.set(1 - this.hits / this.hitsToKo);

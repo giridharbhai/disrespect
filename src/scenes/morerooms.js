@@ -484,4 +484,113 @@ export const MORE_ROOMS = {
     g.fillStyle(0x3aa35b);
     g.fillEllipse(460, FLOOR_Y + 30, 80, 30);
   },
+
+  // Grandma: flowery wallpaper, a cuckoo clock, family photos, an armchair with a doily.
+  parlor({ g, wall, floor, rect, text }) {
+    wall(0xf6e3d0);
+    floor(0x9a6b45, 0x6e4a2e);
+    g.fillStyle(0xe8b7c8);
+    for (let x = -300; x < W + 300; x += 80) for (let y = 270; y < FLOOR_Y; y += 80) {
+      const cx = x + ((y / 80) % 2) * 40;
+      for (let k = 0; k < 5; k++) g.fillCircle(cx + Math.cos(k * 1.26) * 9, y + Math.sin(k * 1.26) * 9, 6); // little flowers
+    }
+    // cuckoo clock
+    g.fillStyle(0x7a4b2b);
+    g.fillTriangle(600, 280, 690, 340, 510, 340);
+    rect(0x9a6b45, 530, 340, 140, 130, 6);
+    g.fillStyle(0xffffff);
+    g.fillCircle(600, 400, 40);
+    g.lineStyle(4, OUTLINE);
+    g.strokeCircle(600, 400, 40);
+    g.lineBetween(600, 400, 600, 372);
+    g.lineBetween(600, 400, 620, 410);
+    // family photos
+    frame(rect, 30, 330, 110, 130, 0xcfe9f7);
+    frame(rect, 40, 490, 90, 100, 0xf2a7b8);
+    // armchair on the left with a doily
+    rect(0xb05a87, -40, 760, 210, 240, 30);
+    rect(0xd98cb3, -20, 840, 170, 70, 16);
+    g.fillStyle(0xffffff);
+    g.fillCircle(60, 780, 34);
+    // round rug
+    g.fillStyle(0xd98cb3);
+    g.fillEllipse(360, FLOOR_Y + 60, 440, 80);
+  },
+
+  // PE Coach: school gym with a basketball hoop, climbing bars and a scoreboard.
+  gym({ g, wall, floor, rect, text }) {
+    wall(0xdfe6ee);
+    floor(0xd9a45b, 0xb07a4f);
+    g.lineStyle(3, 0xb07a4f);
+    for (let x = -300; x < W + 300; x += 60) g.lineBetween(x, FLOOR_Y, x - 40, 1400); // floor boards
+    g.lineStyle(5, 0xd33a2c);
+    g.strokeEllipse(360, FLOOR_Y + 120, 600, 120); // court line
+    // scoreboard
+    rect(0x2b2b35, 250, 270, 220, 90, 8);
+    text(310, 315, 'HOME', 18, '#ffffff');
+    text(410, 315, '0 : 99', 22, '#ff4d4d');
+    // climbing bars on the left
+    for (const x of [20, 70, 120]) rect(0xb07a4f, x, 380, 16, 620, 4, 3);
+    for (let y = 420; y < 980; y += 60) rect(0xb07a4f, 10, y, 140, 10, 3, 2);
+    // basketball hoop on the right
+    rect(0xffffff, 560, 380, 140, 100, 6);
+    g.lineStyle(5, 0xf08a24);
+    g.strokeEllipse(630, 500, 90, 20);
+    g.lineStyle(2, 0xffffff);
+    for (let i = -3; i <= 3; i++) g.lineBetween(630 + i * 13, 505, 630 + i * 8, 560);
+  },
+
+  // Campus security: a parking lot with a barrier and a little booth.
+  parking({ g, wall, floor, rect, text }) {
+    wall(0xbfe3f5); // sky
+    floor(0x5b5f66, 0x45484e);
+    g.fillStyle(0x8fd16a);
+    g.fillRect(-300, 820, W + 600, FLOOR_Y - 820); // grass strip behind
+    g.lineStyle(6, 0xffffff);
+    for (let x = -200; x < W + 200; x += 160) g.lineBetween(x, FLOOR_Y + 20, x - 60, 1400); // parking lines
+    // booth on the right
+    rect(0xe9e7df, 560, 560, 150, 440, 6);
+    rect(0xcfe9f7, 580, 600, 110, 120, 4);
+    rect(0xd33a2c, 545, 530, 180, 40, 6);
+    text(635, 551, 'SECURITY', 20, '#ffffff');
+    // barrier arm on the left
+    rect(0x2b2b35, 40, 820, 30, 180, 4);
+    for (let i = 0; i < 4; i++) rect(i % 2 ? 0xffffff : 0xd33a2c, 70 + i * 45, 830, 45, 22, 0, 3);
+    // sign
+    rect(0x3d8fe0, 40, 380, 150, 150, 10);
+    text(115, 455, 'P', 90, '#ffffff');
+    text(115, 560, 'NO PARKING', 18);
+  },
+
+  // IT guy: server racks with blinking lights and cables everywhere.
+  server({ g, wall, floor, rect, text }) {
+    wall(0x2f3b4a);
+    floor(0x9aa3ad, 0x6e7680);
+    g.lineStyle(2, 0x7f8790);
+    for (let x = -300; x < W + 300; x += 70) g.lineBetween(x, FLOOR_Y, x, 1400); // floor tiles
+    for (const x of [10, 560]) {
+      rect(0x1c2430, x, 320, 150, 680, 6);
+      for (let y = 340; y < 980; y += 40) {
+        rect(0x3a4656, x + 12, y, 126, 28, 3, 2);
+        g.fillStyle([0x3aa35b, 0xffd34d, 0x6fc3ff, 0xd33a2c][(y / 40 + x) % 4 | 0]);
+        g.fillCircle(x + 120, y + 14, 5);
+        g.fillCircle(x + 104, y + 14, 5);
+      }
+    }
+    // tangled cables across the floor
+    g.lineStyle(6, 0xd33a2c);
+    g.beginPath();
+    g.moveTo(160, FLOOR_Y + 30);
+    g.lineTo(300, FLOOR_Y + 80);
+    g.lineTo(450, FLOOR_Y + 40);
+    g.lineTo(560, FLOOR_Y + 70);
+    g.strokePath();
+    g.lineStyle(6, 0x3d8fe0);
+    g.beginPath();
+    g.moveTo(160, FLOOR_Y + 70);
+    g.lineTo(330, FLOOR_Y + 30);
+    g.lineTo(560, FLOOR_Y + 100);
+    g.strokePath();
+    text(360, 300, 'DO NOT TOUCH', 26, '#ffd34d');
+  },
 };

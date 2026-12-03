@@ -338,6 +338,13 @@ export const sfx = {
     if (!ready()) return;
     noise('highpass', 7000, 5000, 0.7, 0.25, { attack: 0.02 });
   },
+  /** A coach's whistle: two shrill blasts. */
+  whistle() {
+    if (!ready()) return;
+    tone('square', 2700, 2600, 0.18, 0.08);
+    tone('square', 2700, 2600, 0.4, 0.08, { delay: 0.24 });
+    tone('sine', 2750, 2650, 0.4, 0.12, { delay: 0.24 });
+  },
   /** Victory fanfare: ta-ta-ta-taaa! (path complete) */
   cheer() {
     if (!ready()) return;

@@ -144,6 +144,12 @@ export class Thrower {
         obj.rotation = item.spin ? t * 12 : heading + Math.sin(t * 18) * 0.08; // spin, or nose-first with a wobble
       },
       onComplete: () => {
+        // MAYHEM: several people; pickTarget says who (if anyone) is at the landing spot.
+        if (this.pickTarget) {
+          const target = this.pickTarget(aim.x, aim.y);
+          if (!target) return item.onMiss(this.scene, obj, { dir, speed, power });
+          this.avatar = target;
+        }
         if (plan === 'catch' && !this.avatar.ko) return this.fight.caught(obj, item);
         const hit = this.avatar.dodging ? null : this.avatar.hitTest(aim.x, aim.y);
         if (hit && this.avatar.shield) return this.fight.blocked(obj, item);

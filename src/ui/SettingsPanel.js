@@ -96,7 +96,7 @@ export class SettingsPanel {
       <button class="ds-btn ds-wide ds-yellow" data-act="no">NO</button>`;
     this.card.querySelector('[data-act="yes"]').addEventListener('click', () => {
       resetProgress();
-      this.scene.events.emit('progressReset'); // the menu updates its PATHS text
+      this.scene.events.emit('progressReset'); // (nothing on the menu shows progress now; kept for later)
       sfx.click();
       this.card.innerHTML = `
         <div class="ds-title">DONE!</div>

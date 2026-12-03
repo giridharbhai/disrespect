@@ -8,7 +8,8 @@
 //           Free play types: parent, sibling, grandparent, boss, teacher, colleague, customer,
 //           friend, neighbor, noisy, ex, karen. Paths-only types: sister, mom, dad, delivery,
 //           landlord, hoa, lunchLady, english, math, principal, bully, roommate, crush, bff,
-//           librarian, professor, manager, hr (lines.js PACKS, Behavior.js SIGNATURES).
+//           librarian, professor, manager, hr, grandma, mailman, coach, security, it
+//           (lines.js PACKS, Behavior.js SIGNATURES).
 // - gender: 'male' | 'female' (picks the voice and words like Mom/Dad)
 // - tag:    optional words before the name on the sticker (default: "I AM YOUR")
 // - room:   where they stand (if left out: the path's room)
@@ -18,7 +19,7 @@
 //
 // Rooms (rooms.js + morerooms.js): office, classroom, home, yard, cafe, shop, bedroom, kitchen,
 // garage, porch, doorstep, hallway, street, cafeteria, englishClass, mathClass, principal,
-// playground, dorm, quad, library, lecture, meeting, ceo.
+// playground, dorm, quad, library, lecture, meeting, ceo, parlor, gym, parking, server.
 
 export const PATHS = [
   {
@@ -31,6 +32,7 @@ export const PATHS = [
       { name: 'BROTHER', type: 'sibling', gender: 'male', room: 'home' },
       { name: 'MOM', type: 'mom', gender: 'female', room: 'kitchen' },
       { name: 'DAD', type: 'dad', gender: 'male', room: 'garage' },
+      { name: 'GRANDMA', type: 'grandma', gender: 'female', room: 'parlor' },
       { name: 'GRANDPA', type: 'grandparent', gender: 'male', room: 'porch' },
     ],
   },
@@ -40,6 +42,7 @@ export const PATHS = [
     room: 'yard',
     color: 0x9ed89a,
     people: [
+      { name: 'MAILMAN', type: 'mailman', gender: 'male', tag: 'I AM THE', room: 'street' },
       { name: 'BEST FRIEND', type: 'friend', gender: 'male', room: 'yard' },
       { name: 'DELIVERY GUY', type: 'delivery', gender: 'male', tag: 'I AM THE', room: 'doorstep' },
       { name: 'LANDLORD', type: 'landlord', gender: 'male', room: 'hallway' },
@@ -56,6 +59,7 @@ export const PATHS = [
       { name: 'LUNCH LADY', type: 'lunchLady', gender: 'female', tag: 'I AM THE', room: 'cafeteria' },
       { name: 'ENGLISH TEACHER', type: 'english', gender: 'female', room: 'englishClass' },
       { name: 'MATH TEACHER', type: 'math', gender: 'male', room: 'mathClass' },
+      { name: 'PE COACH', type: 'coach', gender: 'male', tag: 'I AM THE', room: 'gym' },
       { name: 'PRINCIPAL', type: 'principal', gender: 'male', tag: 'I AM THE', room: 'principal' },
       { name: 'BULLY', type: 'bully', gender: 'male', tag: 'I AM THE', room: 'playground' },
     ],
@@ -66,6 +70,7 @@ export const PATHS = [
     room: 'cafe',
     color: 0xb9a7f2,
     people: [
+      { name: 'SECURITY', type: 'security', gender: 'male', tag: 'I AM CAMPUS', room: 'parking' },
       { name: 'ROOMMATE', type: 'roommate', gender: 'male', room: 'dorm' },
       { name: 'CRUSH', type: 'crush', gender: 'female', room: 'quad' },
       { name: "CRUSH'S BFF", type: 'bff', gender: 'female', tag: 'I AM', room: 'cafe' },
@@ -80,6 +85,7 @@ export const PATHS = [
     color: 0x9ec5e8,
     people: [
       { name: 'COLLEAGUE', type: 'colleague', gender: 'male', room: 'office' },
+      { name: 'IT GUY', type: 'it', gender: 'male', tag: 'I AM THE', room: 'server' },
       { name: 'MANAGER', type: 'manager', gender: 'female', room: 'meeting' },
       { name: 'HR', type: 'hr', gender: 'female', tag: 'I AM', room: 'office' },
       { name: 'CEO', type: 'boss', gender: 'male', tag: 'I AM THE', room: 'ceo', look: { hat: 'tophat', shirt: 0x555b6e } },

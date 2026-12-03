@@ -251,6 +251,26 @@ const STARTERS = {
     { ...hair('mop', GINGER), shirt: 0x9b59b6, tie: null, mouth: 'smirk' },
     { ...hair('curly', GINGER), shirt: 0x9b59b6, tie: null, mouth: 'smirk', brows: 'thin' },
   ],
+  grandma: [
+    { ...hair('curly', WHITE), glasses: 'round', shirt: 0xd98cb3, tie: null, mouth: 'grin', brows: 'thin' },
+    { ...hair('curly', WHITE), glasses: 'round', shirt: 0xd98cb3, tie: null, mouth: 'grin', brows: 'thin' },
+  ],
+  mailman: [
+    { ...hair('mop', BROWN), hat: 'cap', shirt: 0x6fa0d8, tie: null, moustache: 'pencil', mouth: 'smirk' },
+    { ...hair('bun', BROWN), hat: 'cap', shirt: 0x6fa0d8, tie: null, mouth: 'smirk' },
+  ],
+  coach: [
+    { ...hair('bald', BROWN), moustache: 'handlebar', shirt: 0xd33a2c, tie: null, brows: 'bushy', mouth: 'grin', bodyWidth: 250 },
+    { ...hair('bun', BROWN), shirt: 0xd33a2c, tie: null, brows: 'bushy', mouth: 'grin', bodyWidth: 250 },
+  ],
+  security: [
+    { ...hair('combover', BLACK), hat: 'cap', glasses: 'shades', moustache: 'walrus', shirt: 0x2b2b35, tie: null, bodyWidth: 250 },
+    { ...hair('bun', BLACK), hat: 'cap', glasses: 'shades', shirt: 0x2b2b35, tie: null, bodyWidth: 250 },
+  ],
+  it: [
+    { ...hair('mop', BLACK), glasses: 'square', shirt: 0x3aa35b, tie: null, eyes: 'uneven', mouth: 'smirk', bodyWidth: 160 },
+    { ...hair('long', BLACK), glasses: 'square', shirt: 0x3aa35b, tie: null, eyes: 'uneven', mouth: 'smirk', bodyWidth: 160 },
+  ],
   librarian: [
     { ...hair('combover', WHITE), glasses: 'round', shirt: 0x3aa35b, tie: null, mouth: 'pout' },
     { ...hair('bun', WHITE), glasses: 'round', shirt: 0x3aa35b, tie: null, brows: 'thin', mouth: 'pout' },
