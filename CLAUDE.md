@@ -137,3 +137,107 @@ D. Signature moves, one per type: Boss checks watch / "You're fired!"; Mom/Dad w
 E. Fight back: dodge, catch & throw back (screen splat you swipe away), block with a
    type-matched object, taunt. Rare when smug (~1 in 8 throws), more when angry (~1 in 4).
 Then step 8 (Android app).
+
+## Where we are (2026-12-02) - read this first when continuing
+- Everything above is built, committed and pushed; live at https://giridharbhai.github.io/disrespect/
+  (GitHub Pages rebuilds on every push to main).
+- Recent GT tweaks: item carousel (centre item chosen, starts on the pie, no arrows); person on the
+  stage at 3/4 size (`PERSON_SCALE` in StageScene); no "Swipe up to throw" hint; no EDIT button on
+  the stage (edit from the gallery card); room wall decorations kept below the health/timer bars.
+- Git rule: work locally; commit and push only when GT says "commit and push".
+- Next, GT to choose:
+  1. Fix the robotic iPhone voice (see TO FIX LATER above).
+  2. Step 8: Android app with Capacitor + a text-to-speech plugin.
+  3. More ideas offered (not decided): combos, bullseye target, room objects you can hit,
+     charge throw, more items (water gun, egg, snowball...), unlockable items, victory photo.
+
+## Plan: round 3 - Paths mode (renamed STORY for players, GT 2026-12-03: it's one road. Code and files
+## still say "paths"; player text says STORY, "HOME COMPLETE!", "STORY COMPLETE!") (GT, 2026-12-03) - STILL BEING REFINED, nothing built yet
+Two modes on the first screen: PATHS (new) and FREE PLAY (today's game: gallery + creator).
+No collection book. 5 paths, in this order; beat all 5 people on a path to unlock the next.
+Each path has 5 people, easiest first, each harder than the last.
+The list must be ONE simple editable list (add / remove / rename / reorder people and paths easily).
+- HOME: Sister, Brother, Mom, Dad, Grandpa
+- NEIGHBORHOOD: Best friend, Delivery guy, Landlord, Noisy neighbor, HOA Karen
+- SCHOOL: Lunch lady, English teacher, Math teacher, Principal, Bully
+- UNIVERSITY: Roommate, Crush, Crush's best friend, Librarian, Professor
+- WORK: Colleague, Manager, HR, CEO, Customer
+Angry dog replaced by NOISY NEIGHBOR (GT, 2026-12-03): new type `noisy` (lines.js pack, boombox prop, BASS
+speaker shield, signature = boombox up + music notes + beat + head-banging; also in Free play's Who list).
+Harder = all four: moves more & faster, fights back more, less time, more hits to KO
+(all numbers in one tuning table). Difficulty keeps rising across paths (one long climb).
+Time up = you lose: they mock you, TRY AGAIN the same person (unlimited, no penalty).
+Person 5 = BOSS fight: "BOSS" intro banner, a bit bigger, angry at half health (shouts,
+fastest moves, most fight-back); beating them = path complete celebration, next path unlocks.
+Items: each path has its OWN 5 items, never repeated across paths (25 total).
+DRAFT list (GT still to confirm): HOME pillow, rubber chicken, slipper, TV remote, toilet roll;
+NEIGHBORHOOD water balloon, tomato, egg, rolled newspaper, mud ball; SCHOOL paper plane,
+chalk eraser, jelly cup, dodgeball, textbook; UNIVERSITY cream pie, pizza slice, instant
+noodles, frisbee, crumpled essay; WORK stapler, laptop (GT), coffee cup, sticky notes, banana peel.
+Build one path at a time, starting with Home.
+Start menu (GT): title + battered face, two big buttons PATHS (shows progress) and FREE PLAY
+(make your own: today's gallery). First tap on either = the speech unlock (replaces "Tap to start";
+must stay a DOM click handler, see decision 5). Small gear button: Sound on/off, Voice on/off,
+Reset progress (asks "Are you sure?").
+Paths screen (GT): one scrolling map with a winding road Home -> Work, each person a round face
+on the road: beaten = X eyes + tick, next = glowing, locked = grey; tap a face to fight.
+Build steps: 1 start menu (BUILT 2026-12-03: `src/scenes/MenuScene.js`, first scene; first tap goes
+through `FirstTapLayer` in `src/ui/StartScreen.js`, which speaks and passes the tap to the button
+under it; PATHS shows "coming soon"; gallery has a < back to the menu), 2 settings gear
+(BUILT 2026-12-03: `src/ui/SettingsPanel.js`, an HTML panel; Speech + Sound effects switches saved
+in `src/save/settings.js`, checked in speak() and sfx; turning Speech on speaks inside the tap;
+Reset progress clears `src/save/progress.js`). Phone gotcha: Phaser reacts on finger-lift BEFORE
+the page "click", so a page layer opened by a game button catches that click: HTML panels ignore
+clicks for 400ms after opening, and FirstTapLayer turns game input off while it's up,
+3 paths map + saved progress (BUILT 2026-12-03: THE LIST is `src/paths/paths.js` (name, type, gender,
+optional tag/room/look per person); map `src/scenes/PathsScene.js` (scrolling winding road, Home at the
+bottom; beaten = X eyes + tick, replayable (GT); next = glow + TAP!; locked = padlock); progress saved by
+"PATH/NAME" in `src/save/progress.js`, states/looks in `src/paths/progress.js`; a KO in Paths marks
+beaten; menu PATHS shows "Home ★★☆☆☆"), 4 path fights (BUILT 2026-12-03: numbers in `src/paths/difficulty.js` (EASIEST for the 1st person,
+HARDEST for the last, blended along the whole road: hits 6->12, seconds 30->20, walk speed/frequency,
+still-after-hit, fight-back 5%->35%; BOSS size + angry boosts). StageScene in Paths: label "HOME 2/5" /
+"HOME BOSS" instead of the EASY button; time up = TIME'S UP (TRY AGAIN / MAP); KO = NEXT / MAP;
+boss = BOSS FIGHT! banner, ANGRY! at half health, PATH COMPLETE! + confetti + fanfare (ON TO <next path>).
+New lines timeUp/angry/bossIntro in COMMON (lines.js). EndScreen takes { title, buttons, confetti, buttonsAt }.
+Dev: `window.__paths` (map), `window.__stage.onHit()/timeUp()`.), 5 path items, one path at a time (HOME BUILT 2026-12-03: slipper (red sole mark on the cheek / dusty
+print on clothes), TV remote (batteries + cover fly out), toilet paper (mummy-wraps head or body, torn off
+after ~2.6s; miss = streamer on the wall). All items by key in `src/items/index.js` (ITEMS, FREE_PLAY =
+Free play's row, now all 10); each path lists its 5 keys in paths.js `items`; unbuilt keys are skipped and
+a path with < 3 built items uses Free play's items for now. Dev `&item=` now takes these keys.
+NEIGHBORHOOD BUILT 2026-12-03: egg (yolk + runny white on head/shirt, shell bits, yolk drips; miss = yellow
+wall stain), newspaper (WHACK, loose pages sway down), mud ball (brown splat, drips; miss = wall splat).
+SCHOOL BUILT 2026-12-03: chalk eraser (dust cloud, white smudge, cough), jelly cup (wobbling blob slides
+down and plops off), dodgeball (BOING, dizzy stars, red mark, bounces back out), textbook (THUD, lump, lands open).
+OWN PEOPLE (GT, 2026-12-03, BUILT): every Paths person has their own type (lines, prop, signature
+move, block object, starter look) and a fitting room (shared only where natural). New types are
+Paths-only (`paths: true` in lines.js PACKS, hidden from Free play's Who list): sister (selfie),
+mom (wooden spoon), dad (dad joke + rimshot), delivery (tosses parcel), landlord (RENT DUE note),
+hoa (VIOLATION note), lunchLady (hairnet, mystery meat on a tray), english (essay with red F),
+math (POP QUIZ slips), principal (DETENTION), bully (knuckle crack, LUNCH MONEY!), roommate (eats
+your noodles), crush (hair flip, "...WHO ARE YOU?"), bff (OMG/LOL/EW), librarian (SHHHHH!),
+professor (ON THE EXAM!), manager (buzzwords), hr (WARNING note). Moves: Behavior.js SIGNATURES
+(helpers burst() and flyToScreen()), props in props.js, looks in look.js STARTERS. New rooms in
+`src/scenes/morerooms.js`, each person's room set in paths.js. Dev: `?autothrow=none&who=hoa:female&alive&sig`.
+UNIVERSITY + WORK BUILT 2026-12-03 (all 25 path items done): pizza slice (sticks to face, cheese strings;
+grease stain + pepperoni), instant noodles (cup upside down on head, noodle hair, steam), frisbee (BONK, red
+line mark, wobbles on the floor), crumpled essay (bounces, unfolds on the floor: red F-), stapler (staples
+spray and stick), laptop (shatters, stars, lies on the floor with a blue ":( ERROR" screen), coffee (brown
+splash, steam, red cheeks, fans face), sticky notes (TODO/ASAP notes stick all over, flutter off).
+Shared helpers in `src/items/common.js`; new sfx shatter, sizzle. All 25 are in Free play too.
+FINAL BOSS "YOU" (GT, 2026-12-03): own last chapter FINAL BOSS (paths.js; was ME) with one person YOU (type `you`,
+fixed gender-neutral look (GT): messy curly hair, pyjamas, normal brows; room `night` = bedroom at 3 a.m.). Very hard by powers, not just time:
+teleports instead of walking, teleport-dodges, MIRROR block bounces your throw back, SELF-CARE heals 3 hits
+twice (at 45% / 75%), signature LIGHTS OUT (room dark, teleports) or DOOMSCROLL (notifications on your
+screen), both when angry. person.final / person.tuning in paths.js (16 hits, 40s, 40% fight-back, +2s per hit).
+Win = "YOU BEAT YOURSELF!" / "Inner peace unlocked!". Items: pillow, egg, dodgeball, pie, laptop.
+MENU MUSIC (GT, 2026-12-03): "revenge" only (GT picked it out of 7 tries; the rest deleted), made in code in
+`src/fx/music.js` (MELODY, BASS_ROOTS, BPM 84: pulse bass, glass bell, heartbeat, tick; no pads/noise: GT disliked
+those). Plays on menu, story map, Free play gallery/creator; stopped in fights. Settings > Music (on by default).
+DEV ONLY (GT, 2026-12-03): on the dev server every locked face on the map can be tapped (to test any
+person); the live site / app keep locks.
+SKIP button (GT, 2026-12-03): top-right on every Paths fight; counts the person as beaten (normal K.O. +
+NEXT). For testing now; later "watch an ad to skip" (GT): all ad code in `src/ads/ads.js` (ADS_ON flag,
+showAd(onReward, onCancel) stub to fill with a rewarded-ad plugin in the app).
+Fixes 2026-12-03: TRY AGAIN kept the "lost" flag (now reset in StageScene create); "ew" removed from lines
+(voices spell it out).
+Fix 2026-12-03: K.O. NEXT goes to the person right after this one on the road (not the first unbeaten).

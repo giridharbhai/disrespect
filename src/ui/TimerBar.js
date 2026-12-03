@@ -15,7 +15,7 @@ export class TimerBar {
     this.frame.lineStyle(4, OUTLINE);
     this.frame.strokeRoundedRect(-W / 2, -H / 2, W, H, 8);
     this.text = scene.add
-      .text(W / 2 + 12, 0, '', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35' })
+      .text(W / 2 + 12, 0, '', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35', stroke: '#ffffff', strokeThickness: 6 })
       .setOrigin(0, 0.5);
     this.c.add([this.bg, this.fill, this.frame, this.text]);
     this.c.x -= 30; // room for the seconds on the right

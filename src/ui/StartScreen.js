@@ -12,6 +12,43 @@ import { sfx } from '../fx/sound.js';
 /** True once the player has tapped "Tap to start" (sound and speech are unlocked). */
 export let started = false;
 
+/** Speech was unlocked some other way (e.g. turning Speech on in the settings). */
+export function markStarted() {
+  started = true;
+}
+
+/**
+ * An invisible page layer over the whole game for the start menu's first tap.
+ * Same reason as StartScreen (a real page click is needed to unlock speech), but the
+ * menu stays visible and the tap is handed on: onTap(x, y) gets the tap in game
+ * coordinates, so the menu can press the button that was under the finger.
+ * onTap runs INSIDE the real tap: it must speak an audible line right away.
+ */
+export class FirstTapLayer {
+  constructor(scene, onTap) {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;inset:0;z-index:20;cursor:pointer;-webkit-tap-highlight-color:transparent';
+    document.body.appendChild(el);
+    // Phones: the game reacts to the finger lifting, before the page "click" arrives, so
+    // a button would be pressed twice (or a panel it opens would catch the click and close).
+    // The game ignores taps while this layer is up; only the layer's click counts.
+    scene.input.enabled = false;
+    // Leaving the scene some other way (dev shortcut): take the layer away too.
+    scene.events.once('shutdown', () => el.remove());
+
+    el.addEventListener('click', (e) => {
+      el.remove();
+      scene.input.enabled = true; // (the game has already seen this tap's finger-lift and ignored it)
+      sfx.click();
+      const r = scene.game.canvas.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width) * scene.scale.width;
+      const y = ((e.clientY - r.top) / r.height) * scene.scale.height;
+      // onTap returns false when it spoke nothing (the gear): speech isn't unlocked yet.
+      if (onTap(x, y) !== false) started = true;
+    });
+  }
+}
+
 export class StartScreen {
   /** onTap runs INSIDE the real tap: it must speak an audible line right away. */
   constructor(onTap) {

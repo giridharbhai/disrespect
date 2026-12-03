@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { MenuScene } from './scenes/MenuScene.js';
+import { PathsScene } from './scenes/PathsScene.js';
 import { GalleryScene } from './scenes/GalleryScene.js';
 import { CreatorScene } from './scenes/CreatorScene.js';
 import { StageScene } from './scenes/StageScene.js';
@@ -14,7 +16,7 @@ const config = {
     width: 720,
     height: 1280,
   },
-  scene: [GalleryScene, CreatorScene, StageScene], // the first one opens
+  scene: [MenuScene, PathsScene, GalleryScene, CreatorScene, StageScene], // the first one opens
 };
 
 new Phaser.Game(config);

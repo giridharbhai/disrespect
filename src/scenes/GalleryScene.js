@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { startMusic } from '../fx/music.js';
 import { Avatar } from '../avatar/Avatar.js';
 import { loadAvatars, MAX_AVATARS } from '../save/avatars.js';
 import { initSound, sfx } from '../fx/sound.js';
@@ -12,7 +13,7 @@ const CARD_H = 340;
 // Card centres: 2 columns x 3 rows.
 const SLOTS = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 360 + (i % 2 ? 170 : -170), y: 360 + Math.floor(i / 2) * 370 }));
 
-// First screen: your saved people as cards. Tap one to throw at them, EDIT to change them,
+// FREE PLAY: your saved people as cards. Tap one to throw at them, EDIT to change them,
 // or "+ NEW" to make someone.
 export class GalleryScene extends Phaser.Scene {
   constructor() {
@@ -22,12 +23,7 @@ export class GalleryScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale;
     initSound(this);
-
-    // Dev test shortcuts that go straight to throwing.
-    if (import.meta.env.DEV && /autothrow|random/.test(location.search)) {
-      this.scene.start('Stage', { look: loadAvatars()[0]?.look });
-      return;
-    }
+    startMusic(); // menu screens have music (Settings > Music)
 
     this.add.rectangle(width / 2, height / 2, width, height, 0xf2e6c9);
     this.add
@@ -45,7 +41,10 @@ export class GalleryScene extends Phaser.Scene {
         .text(width / 2, 1245, 'Gallery full: edit someone to delete them', { fontFamily: 'Arial, sans-serif', fontSize: '24px', fontStyle: 'bold', color: '#8a5a3b' })
         .setOrigin(0.5);
 
-    if (!started) new StartScreen(() => speak('Who annoys you today?'));
+    // Back to the start menu.
+    makeButton(this, 62, 58, 92, 76, '<', () => this.scene.start('Menu'), { color: 0xffffff, textColor: '#2b2b35', fontSize: 44 }).setDepth(10);
+
+    if (!started) new StartScreen(() => speak('Who annoys you today?')); // (only if opened without the menu)
   }
 
   cardBox(slot, fill, dashed = false) {
@@ -60,8 +59,8 @@ export class GalleryScene extends Phaser.Scene {
   makeCard(slot, { id, look }) {
     this.cardBox(slot, 0xfff8e6);
     // A little live version of them (they still blink and sway).
-    const mini = new Avatar(this, slot.x, slot.y + CARD_H / 2 - 22, look);
-    mini.setScale(0.32); // small enough that even a top hat fits on the card
+    const mini = new Avatar(this, slot.x, slot.y + CARD_H / 2 - 16, look);
+    mini.setScale(0.29); // small enough that even a top hat fits under the CUSTOMIZE button
     mini.shadow.setVisible(false);
 
     // Tap the card: throw things at them.
@@ -71,9 +70,9 @@ export class GalleryScene extends Phaser.Scene {
       this.scene.start('Stage', { look, id });
     });
 
-    // EDIT button on the card (on top of it, so only the button gets this tap).
-    makeButton(this, slot.x + CARD_W / 2 - 70, slot.y - CARD_H / 2 + 42, 120, 64, 'EDIT', () => this.scene.start('Creator', { id, look }), {
-      color: 0xffd34d, textColor: '#2b2b35', fontSize: 26,
+    // CUSTOMIZE button on the card (on top of it, so only the button gets this tap).
+    makeButton(this, slot.x + CARD_W / 2 - 104, slot.y - CARD_H / 2 + 30, 192, 42, 'CUSTOMIZE', () => this.scene.start('Creator', { id, look }), {
+      color: 0xffd34d, textColor: '#2b2b35', fontSize: 20,
     }).setDepth(5);
   }
 

@@ -80,6 +80,7 @@ export const CHOICES = {
     { value: 'cap', label: 'Cap' },
     { value: 'tophat', label: 'Top hat' },
     { value: 'party', label: 'Party hat' },
+    { value: 'hairnet', label: 'Hairnet' },
   ],
   headSize: [
     { value: 1, label: 'Big head' },
@@ -192,6 +193,88 @@ const STARTERS = {
   neighbor: [
     { ...hair('combover', GREY), moustache: 'handlebar', hat: 'cap', brows: 'unibrow', shirt: 0x555b6e, tie: null },
     { ...hair('bun', GREY), glasses: 'round', brows: 'unibrow', shirt: 0xffe08a, tie: null },
+  ],
+  // Paths mode people [male, female]
+  sister: [
+    { ...hair('spiky', BROWN), shirt: 0xff7aa8, tie: null, mouth: 'pout' },
+    { ...hair('long', BLONDE), shirt: 0xff7aa8, tie: null, mouth: 'pout', eyes: 'big' },
+  ],
+  mom: [
+    { ...hair('combover', BROWN), shirt: 0xf2a7b8, tie: null },
+    { ...hair('curly', BROWN), shirt: 0xf2a7b8, tie: null, brows: 'thin', mouth: 'pout' },
+  ],
+  dad: [
+    { ...hair('combover', BROWN), moustache: 'pencil', glasses: 'square', shirt: 0x6a8fc7, tie: null, mouth: 'grin' },
+    { ...hair('bun', BROWN), glasses: 'square', shirt: 0x6a8fc7, tie: null, mouth: 'grin' },
+  ],
+  delivery: [
+    { ...hair('mop', BLACK), hat: 'cap', shirt: 0x7a5a3a, tie: null, mouth: 'smirk' },
+    { ...hair('long', BLACK), hat: 'cap', shirt: 0x7a5a3a, tie: null, mouth: 'smirk' },
+  ],
+  landlord: [
+    { ...hair('bald', GREY), moustache: 'handlebar', shirt: 0xffffff, tie: 0x8a5a3b, mouth: 'smirk', eyes: 'small' },
+    { ...hair('bun', GREY), glasses: 'square', shirt: 0xffffff, tie: null, mouth: 'smirk', eyes: 'small' },
+  ],
+  hoa: [
+    { ...hair('combover', BLONDE), glasses: 'square', shirt: 0x9ec5e8, tie: 0x2f5fd0, mouth: 'pout' },
+    { ...hair('bun', BLONDE), glasses: 'shades', shirt: 0x9ec5e8, tie: null, brows: 'thin', mouth: 'pout' },
+  ],
+  lunchLady: [
+    { ...hair('bald', GREY), hat: 'hairnet', moustache: 'walrus', shirt: 0xffffff, tie: null, brows: 'unibrow' },
+    { ...hair('curly', GREY), hat: 'hairnet', shirt: 0xffffff, tie: null, brows: 'unibrow', mouth: 'smirk', nose: 'bulb' },
+  ],
+  english: [
+    { ...hair('mop', BROWN), glasses: 'round', shirt: 0xb07a4f, tie: 0x8a3a2a, brows: 'thin' },
+    { ...hair('bun', GINGER), glasses: 'round', shirt: 0xb9a7f2, tie: null, brows: 'thin', mouth: 'pout' },
+  ],
+  math: [
+    { ...hair('combover', GREY), glasses: 'square', moustache: 'walrus', brows: 'bushy', shirt: 0xffffff, tie: 0x3aa35b },
+    { ...hair('bun', BLACK), glasses: 'square', shirt: 0xffffff, tie: 0x3aa35b, brows: 'thin' },
+  ],
+  principal: [
+    { ...hair('bald', GREY), glasses: 'square', moustache: 'walrus', brows: 'bushy', shirt: 0x555b6e, tie: 0xd33a2c },
+    { ...hair('bun', GREY), glasses: 'square', shirt: 0x555b6e, tie: 0xd33a2c, brows: 'bushy', mouth: 'pout' },
+  ],
+  bully: [
+    { ...hair('spiky', BLACK), hat: 'cap', shirt: 0xd33a2c, tie: null, brows: 'unibrow', mouth: 'smirk', bodyWidth: 250 },
+    { ...hair('mohawk', BLACK), shirt: 0xd33a2c, tie: null, brows: 'unibrow', mouth: 'smirk', bodyWidth: 250 },
+  ],
+  roommate: [
+    { ...hair('mop', BLACK), hat: 'cap', shirt: 0x9aa3ad, tie: null, eyes: 'uneven', mouth: 'grin' },
+    { ...hair('curly', BLACK), shirt: 0x9aa3ad, tie: null, eyes: 'uneven', mouth: 'grin' },
+  ],
+  crush: [
+    { ...hair('spiky', BLONDE), glasses: 'shades', shirt: 0xffffff, tie: null, mouth: 'smirk' },
+    { ...hair('long', BLONDE), shirt: 0xf2a7b8, tie: null, mouth: 'smirk', eyes: 'big' },
+  ],
+  bff: [
+    { ...hair('mop', GINGER), shirt: 0x9b59b6, tie: null, mouth: 'smirk' },
+    { ...hair('curly', GINGER), shirt: 0x9b59b6, tie: null, mouth: 'smirk', brows: 'thin' },
+  ],
+  librarian: [
+    { ...hair('combover', WHITE), glasses: 'round', shirt: 0x3aa35b, tie: null, mouth: 'pout' },
+    { ...hair('bun', WHITE), glasses: 'round', shirt: 0x3aa35b, tie: null, brows: 'thin', mouth: 'pout' },
+  ],
+  professor: [
+    { ...hair('bald', WHITE), glasses: 'round', moustache: 'walrus', brows: 'bushy', shirt: 0xb07a4f, tie: 0x2b2b35 },
+    { ...hair('bun', WHITE), glasses: 'round', brows: 'bushy', shirt: 0xb07a4f, tie: null },
+  ],
+  manager: [
+    { ...hair('combover', BLACK), shirt: 0xffffff, tie: 0x2f5fd0, mouth: 'grin' },
+    { ...hair('bun', BLACK), glasses: 'square', shirt: 0x555b6e, tie: null, mouth: 'grin' },
+  ],
+  you: [
+    // Neutral on purpose (GT): anyone should see themselves. Messy curly hair, pyjamas, no tie/moustache.
+    { ...hair('curly', BROWN), shirt: 0x9ec5e8, tie: null, eyes: 'uneven', brows: 'normal', mouth: 'smirk', nose: 'bulb' },
+    { ...hair('curly', BROWN), shirt: 0x9ec5e8, tie: null, eyes: 'uneven', brows: 'normal', mouth: 'smirk', nose: 'bulb' },
+  ],
+  hr: [
+    { ...hair('mop', BLONDE), glasses: 'square', shirt: 0xffffff, tie: 0xd33a2c, mouth: 'smirk' },
+    { ...hair('long', BLONDE), glasses: 'square', shirt: 0xffffff, tie: null, mouth: 'smirk' },
+  ],
+  noisy: [
+    { ...hair('mohawk', GINGER), glasses: 'shades', shirt: 0xd33a2c, tie: null, mouth: 'grin' },
+    { ...hair('curly', 0x8a5cf6), glasses: 'shades', shirt: 0xffe08a, tie: null, mouth: 'grin' },
   ],
   ex: [
     { ...hair('mohawk', BLACK), glasses: 'shades', shirt: 0x555b6e, tie: null },

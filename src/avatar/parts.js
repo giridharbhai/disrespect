@@ -122,6 +122,17 @@ export function drawHat(g, style) {
       g.lineBetween(-22, -290, 50, -250);
       blob(g, 0xffd34d, 0, -342, 36, 36);
       break;
+    case 'hairnet': {
+      // a see-through net over the top of the head
+      g.fillStyle(0xffffff, 0.35);
+      g.fillEllipse(0, -150, 300, 150);
+      g.lineStyle(3, 0x9a9a9a, 0.9);
+      for (let x = -130; x <= 130; x += 26) g.lineBetween(x, -215, x + 30, -85);
+      for (let x = -130; x <= 130; x += 26) g.lineBetween(x + 30, -215, x, -85);
+      g.lineStyle(6, 0xffffff);
+      g.strokeEllipse(0, -150, 300, 150);
+      break;
+    }
     default:
   }
 }

@@ -26,6 +26,27 @@ const BUSY = {
   karen: (s) => P.phone(s),
   customer: (s) => P.shoppingBag(s),
   neighbor: (s) => P.hose(s),
+  noisy: (s) => P.boombox(s),
+  // Paths mode people
+  sister: (s) => P.phone(s),
+  mom: (s) => P.woodenSpoon(s),
+  dad: (s) => P.wrench(s),
+  delivery: (s) => P.parcel(s, 70, 54),
+  landlord: (s) => P.keyRing(s),
+  hoa: (s) => P.clipboard(s, 'RULES'),
+  lunchLady: (s) => P.ladle(s),
+  english: (s) => P.redPen(s),
+  math: (s) => P.calculator(s),
+  principal: (s) => P.mug(s, '#1'),
+  bully: (s) => P.basketball(s),
+  roommate: (s) => P.noodleCup(s),
+  crush: (s) => P.coffeeCup(s),
+  bff: (s) => P.phone(s),
+  librarian: (s) => P.book(s, 'SHHH', 0x3aa35b),
+  professor: (s) => P.pointer(s),
+  manager: (s) => P.tablet(s),
+  hr: (s) => P.clipboard(s, 'HR'),
+  you: (s) => P.phone(s),
 };
 
 // What they block with, by type.
@@ -41,6 +62,27 @@ const SHIELDS = {
   karen: { color: 0x9b59b6, text: '' },
   customer: { color: 0xf08a24, text: 'SALE' },
   neighbor: { color: 0x9aa3ad, text: '', round: true }, // a bin lid
+  noisy: { color: 0x3b3f4a, text: 'BASS' }, // a big speaker
+  // Paths mode people
+  sister: { color: 0xff7aa8, text: '' }, // a fluffy pink pillow
+  mom: { color: 0x2b2b35, text: '', round: true }, // a frying pan
+  dad: { color: 0x9aa3ad, text: '', round: true }, // a hubcap
+  delivery: { color: 0xc9965a, text: 'FRAGILE', textColor: '#d33a2c' },
+  landlord: { color: 0xffffff, text: 'LEASE', textColor: '#2b2b35' },
+  hoa: { color: 0xb07a4f, text: 'RULES' },
+  lunchLady: { color: 0xf08a24, text: 'TRAY' },
+  english: { color: 0x8a3a2a, text: 'DICTIONARY', w: 200, h: 230 },
+  math: { color: 0xffd34d, text: '1 2 3 4 5 6', w: 300, h: 60, textColor: '#2b2b35' }, // a giant ruler
+  principal: { color: 0xb07a4f, text: 'RULES' },
+  bully: { color: 0x3d8fe0, text: 'BACKPACK' },
+  roommate: { color: 0xe8d3a8, text: 'PIZZA', textColor: '#d33a2c' },
+  crush: { color: 0xf2a7b8, text: 'TOTE' },
+  bff: { color: 0x9b59b6, text: 'PURSE' },
+  librarian: { color: 0x3aa35b, text: 'BIG BOOK', w: 200, h: 230 },
+  professor: { color: 0x2b2b35, text: 'THESIS', w: 200, h: 230 },
+  manager: { color: 0x555b6e, text: 'AGENDA' },
+  hr: { color: 0xd33a2c, text: 'POLICY', w: 200, h: 230 },
+  you: { color: 0xcfe9f7, text: 'MIRROR', textColor: '#2b2b35', w: 200, h: 240 }, // and it bounces your throw back
 };
 
 /**
@@ -51,13 +93,16 @@ export class Behavior {
   /**
    * @param opts.alive  wander / fiddle / signature moves (default true)
    * @param opts.fight  fight back (default true); a string forces that move on every throw that would hit
+   * @param opts.tuning Paths mode numbers (see paths/difficulty.js): walkSpeed, walkEvery,
+   *                    stillAfterHit, fightChance. Left out = Free play's usual behaviour.
    */
-  constructor(scene, avatar, thrower, { alive = true, fight = true } = {}) {
+  constructor(scene, avatar, thrower, { alive = true, fight = true, tuning = null } = {}) {
     this.scene = scene;
     this.avatar = avatar;
     this.thrower = thrower;
     this.alive = alive;
     this.fight = fight;
+    this.tuning = tuning;
     this.type = avatar.look.type;
     this.acting = false; // doing a signature move, dodge, block...
     this.screenBusy = false; // something is stuck on your screen
@@ -95,10 +140,12 @@ export class Behavior {
       this.nextSignature = this.now + Phaser.Math.Between(10000, 16000);
       this.signature();
     } else if (this.now >= this.nextWalk) {
-      this.nextWalk = this.now + Phaser.Math.Between(2500, 6000);
+      const every = this.tuning ? this.tuning.walkEvery : 4250;
+      this.nextWalk = this.now + Phaser.Math.Between(every * 0.6, every * 1.4);
       let x = Phaser.Math.Between(MIN_X, MAX_X);
       if (Math.abs(x - a.x) < 90) x = a.x < 360 ? MAX_X - Phaser.Math.Between(0, 80) : MIN_X + Phaser.Math.Between(0, 80);
-      this.walkTo(x);
+      if (this.type === 'you') this.teleportTo(x);
+      else this.walkTo(x);
     } else if (this.now >= this.nextUse && this.prop) {
       this.nextUse = this.now + Phaser.Math.Between(3500, 7000);
       this.useProp();
@@ -106,7 +153,7 @@ export class Behavior {
   }
 
   onHit() {
-    this.hitUntil = this.now + STILL_AFTER_HIT;
+    this.hitUntil = this.now + (this.tuning ? this.tuning.stillAfterHit : STILL_AFTER_HIT);
     this.stopWalk();
   }
 
@@ -115,7 +162,7 @@ export class Behavior {
   walkTo(x) {
     const a = this.avatar;
     const from = a.x;
-    const duration = Math.abs(x - from) / WALK_SPEED;
+    const duration = Math.abs(x - from) / (this.tuning ? this.tuning.walkSpeed : WALK_SPEED);
     this.walk = this.scene.tweens.addCounter({
       from: 0,
       to: 1,
@@ -195,6 +242,69 @@ export class Behavior {
     return this.avatar.head.getWorldTransformMatrix().transformPoint(x, y);
   }
 
+  // ---------- YOU (the final boss): teleporting and self-care ----------
+
+  /** Poof! Gone, and back somewhere else. keepActing: part of a bigger move, don't end it. */
+  teleportTo(x, { keepActing = false } = {}) {
+    const a = this.avatar;
+    const s = this.scene;
+    this.acting = true;
+    poof(s, a.x, a.y - 200);
+    sfx.poof();
+    s.tweens.add({
+      targets: a, alpha: 0, duration: 110,
+      onComplete: () => {
+        if (a.ko) return a.setAlpha(1);
+        a.x = x;
+        poof(s, a.x, a.y - 200);
+        s.tweens.add({ targets: a, alpha: 1, duration: 140, onComplete: () => !keepActing && (this.acting = false) });
+      },
+    });
+  }
+
+  /** Teleports away just before the throw lands. */
+  teleportDodge(aim, duration) {
+    const a = this.avatar;
+    a.dodging = true;
+    const x = aim.x < 360 ? Phaser.Math.Between(430, 540) : Phaser.Math.Between(180, 290);
+    this.scene.time.delayedCall(duration * 0.35, () => !a.ko && this.teleportTo(x, { keepActing: true }));
+    this.scene.time.delayedCall(duration + 150, () => !a.ko && a.say('dodge'));
+    this.scene.time.delayedCall(duration + 600, () => {
+      a.dodging = false;
+      this.acting = false;
+      if (!a.ko && Math.random() < 0.5) this.taunt();
+    });
+  }
+
+  /** SELF-CARE: a green face mask with cucumber slices, sparkles. (The scene gives the health back.) */
+  selfCare() {
+    const a = this.avatar;
+    const s = this.scene;
+    if (a.ko) return;
+    this.stopWalk();
+    const g = s.add.graphics();
+    g.fillStyle(0x9ed89a, 0.9);
+    g.fillEllipse(0, 20, 300, 260);
+    for (const e of a.eyes) {
+      g.fillStyle(0xc9f2a8);
+      g.fillCircle(e.x, e.y, e.r * 0.9);
+      g.lineStyle(4, 0x3aa35b);
+      g.strokeCircle(e.x, e.y, e.r * 0.9);
+    }
+    g.setAlpha(0);
+    a.head.add(g);
+    s.tweens.add({ targets: g, alpha: 1, duration: 200 });
+    s.tweens.add({ targets: g, alpha: 0, delay: 1800, duration: 300, onComplete: () => g.destroy() });
+    sfx.pluck();
+    for (let i = 0; i < 8; i++) {
+      const p = this.headPoint(Phaser.Math.Between(-200, 200), Phaser.Math.Between(-260, 120));
+      const st = s.add.star(p.x, p.y, 4, 5, 16, 0xffffff).setStrokeStyle(3, 0x4cc35a).setDepth(9).setScale(0);
+      s.tweens.add({ targets: st, scale: 1, angle: 90, duration: 300, delay: i * 80, yoyo: true, hold: 250, onComplete: () => st.destroy() });
+    }
+    burst(this, 'SELF-CARE!', 0x4cc35a, '#ffffff', -60);
+    a.say('heal');
+  }
+
   // ---------- Fighting back ----------
 
   /**
@@ -205,11 +315,14 @@ export class Behavior {
     const a = this.avatar;
     if (!this.fight || !willHit || a.down || a.ko || this.acting || this.screenBusy) return null;
     const forced = typeof this.fight === 'string' ? this.fight : null;
-    if (!forced && Math.random() > FIGHT_CHANCE(this.scene.hits || 0)) return null;
-    const plan = forced || Phaser.Utils.Array.GetRandom(['dodge', 'block', 'catch']);
+    const chance = this.tuning ? this.tuning.fightChance : FIGHT_CHANCE(this.scene.hits || 0);
+    if (!forced && Math.random() > chance) return null;
+    const plans = this.type === 'you' ? ['dodge', 'dodge', 'block', 'catch'] : ['dodge', 'block', 'catch'];
+    const plan = forced || Phaser.Utils.Array.GetRandom(plans);
     this.stopWalk();
     this.acting = true;
-    if (plan === 'dodge') this.dodge(aim, duration);
+    if (plan === 'dodge' && this.type === 'you') this.teleportDodge(aim, duration);
+    else if (plan === 'dodge') this.dodge(aim, duration);
     if (plan === 'block') this.raiseShield(aim, duration);
     return plan;
   }
@@ -259,8 +372,14 @@ export class Behavior {
   }
 
   /** The throw hit the shield: it bounces off and drops. */
-  blocked(obj) {
+  blocked(obj, item) {
     const s = this.avatar.shield;
+    if (this.type === 'you' && item) {
+      // The mirror: your throw bounces straight back at you.
+      sfx.boing();
+      this.scene.time.delayedCall(300, () => s && this.lowerShield(s));
+      return this.caught(obj, item);
+    }
     sfx.thud();
     this.avatar.say('block');
     if (s) this.scene.tweens.add({ targets: s, angle: 8, duration: 70, yoyo: true, repeat: 1 });
@@ -342,11 +461,13 @@ const SIGNATURES = {
   // Checks the watch, then "You're fired!"
   boss(b) {
     const a = b.avatar;
+    const s = b.scene;
     const c = b.pop(a.head, P.clockIcon(b.scene), -210, -170);
     b.scene.tweens.add({ targets: c, angle: 12, duration: 120, yoyo: true, repeat: 5 });
     b.scene.tweens.add({ targets: a.pupils, x: 12, y: 14, duration: 200, yoyo: true, hold: 900 });
     b.later(c, 1500);
-    return 1900;
+    s.time.delayedCall(1100, () => !a.ko && flyToScreen(b, P.slip(s, "YOU'RE FIRED!"), 0, 2.2));
+    return 3000;
   },
 
   // Wags a finger at you.
@@ -367,6 +488,14 @@ const SIGNATURES = {
     a.neck.setAngle(-8);
     b.scene.tweens.add({ targets: a.neck, angle: 8, duration: 200, yoyo: true, repeat: 3, onComplete: () => a.neck.setAngle(0) });
     b.later(tg, 1600);
+    // thumbs in the ears, fingers wiggling: NYEH NYEH!
+    for (const side of [-1, 1]) {
+      const h = b.pop(a.head, P.fingerHand(b.scene, a.look.skin), side * 205, 10, 1.1);
+      h.setAngle(side * 70);
+      b.scene.tweens.add({ targets: h, angle: side * 95, duration: 110, yoyo: true, repeat: 6 });
+      b.later(h, 1600);
+    }
+    b.scene.time.delayedCall(300, () => !a.ko && burst(b, 'NYEH NYEH!', 0xd33a2c, '#ffffff', -60));
     return 2000;
   },
 
@@ -392,7 +521,8 @@ const SIGNATURES = {
       const back = b.headPoint(0, 115);
       s.tweens.add({ targets: teeth, x: back.x, y: back.y, scale: 0.4, duration: 350, ease: 'Quad.easeOut', onComplete: () => teeth.destroy() });
     });
-    return 2600;
+    s.time.delayedCall(2500, () => !a.ko && burst(b, 'BACK IN MY DAY...!', 0x9ec5e8, '#2b2b35', -60));
+    return 3600;
   },
 
   // Hands you a DETENTION slip.
@@ -412,7 +542,10 @@ const SIGNATURES = {
     const m = b.pop(a.head, P.mug(b.scene), 0, 90, 2.6);
     b.scene.tweens.add({ targets: m, x: 12, duration: 300, yoyo: true, repeat: 2 });
     b.later(m, 1700);
-    return 2100;
+    for (let i = 0; i < 3; i++) {
+      b.scene.time.delayedCall(1500 + i * 250, () => !a.ko && flyToScreen(b, P.slip(b.scene, 'REPLY ALL'), 0, 1.7, { x: 200 + i * 160, y: 460 + (i % 2) * 150, angle: (i - 1) * 12 }));
+    }
+    return 3400;
   },
 
   // Waves a long receipt: "REFUND!"
@@ -422,6 +555,15 @@ const SIGNATURES = {
     r.setAngle(-18);
     b.scene.tweens.add({ targets: r, angle: 18, duration: 140, yoyo: true, repeat: 5 });
     b.later(r, 1700);
+    // stomps his foot
+    for (let i = 0; i < 3; i++) {
+      b.scene.time.delayedCall(250 + i * 400, () => {
+        if (a.ko) return;
+        sfx.thud();
+        b.scene.tweens.add({ targets: a, y: a.y - 18, duration: 90, yoyo: true, ease: 'Quad.easeOut' });
+      });
+    }
+    b.scene.time.delayedCall(500, () => !a.ko && burst(b, 'REFUND! NOW!', 0xd33a2c, '#ffffff', -60));
     return 2100;
   },
 
@@ -441,6 +583,10 @@ const SIGNATURES = {
     a.pupils.setVisible(false);
     g.setAlpha(0);
     b.scene.tweens.add({ targets: g, alpha: 1, duration: 200 });
+    const palm = b.pop(a.upper, P.fist(b.scene, a.look.skin), a.look.bodyWidth / 2 + 40, -120, 1.1);
+    b.scene.tweens.add({ targets: palm, y: -140, duration: 300, yoyo: true, repeat: 2 });
+    b.later(palm, 1800);
+    b.scene.time.delayedCall(400, () => !a.ko && burst(b, '$20? PLEASE?', 0x4cc35a, '#ffffff', -60));
     b.scene.time.delayedCall(1900, () => {
       g.destroy();
       a.lids.setAlpha(1);
@@ -491,4 +637,307 @@ const SIGNATURES = {
     b.later(ph, 1900);
     return 2300;
   },
+
+  // Holds the boombox up high and blasts music: notes fly out, the beat thumps.
+  noisy(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    if (b.hand) s.tweens.add({ targets: b.hand, y: -230, angle: -10, duration: 250, yoyo: true, hold: 1700 });
+    for (let i = 0; i < 8; i++) {
+      s.time.delayedCall(300 + i * 220, () => {
+        if (a.ko) return;
+        sfx.beat();
+        const from = b.hand ? b.hand.getWorldTransformMatrix().transformPoint(0, -30) : b.headPoint(0, -200);
+        const n = P.musicNote(s, [0xd33a2c, 0x3d8fe0, 0x4cc35a, 0xffd34d][i % 4]).setPosition(from.x, from.y).setDepth(9);
+        s.tweens.add({
+          targets: n,
+          x: from.x + Phaser.Math.Between(-140, 140),
+          y: from.y - Phaser.Math.Between(120, 240),
+          angle: Phaser.Math.Between(-30, 30),
+          alpha: 0,
+          duration: 1100,
+          ease: 'Sine.easeOut',
+          onComplete: () => n.destroy(),
+        });
+      });
+    }
+    // Head-banging to the beat.
+    s.tweens.add({ targets: a.neck, angle: 8, duration: 110, yoyo: true, repeat: 7, delay: 300 });
+    return 2300;
+  },
+
+  // ---------- Paths mode people ----------
+
+  // Selfie! The phone goes up, flash, "#ugh".
+  sister(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    if (b.hand) b.hand.setVisible(false);
+    const ph = b.pop(a.head, P.phone(s), 190, -60, 1.5);
+    ph.setAngle(-15);
+    s.tweens.add({ targets: a.neck, angle: -10, duration: 250 });
+    s.time.delayedCall(700, () => {
+      if (a.ko) return;
+      sfx.camera();
+      s.cameras.main.flash(180, 255, 255, 255);
+      burst(b, '#UGH', 0xff7aa8, '#ffffff', -150);
+    });
+    s.time.delayedCall(1800, () => {
+      s.tweens.add({ targets: a.neck, angle: 0, duration: 250 });
+      if (b.hand) b.hand.setVisible(true);
+    });
+    b.later(ph, 1700);
+    return 2200;
+  },
+
+  // Waves the wooden spoon: "Do you want the SPOON?!"
+  mom(b) {
+    const a = b.avatar;
+    const sp = b.pop(a.upper, P.woodenSpoon(b.scene), -a.look.bodyWidth / 2 - 50, -330, 1.8);
+    sp.setAngle(-30);
+    b.scene.tweens.add({ targets: sp, angle: 30, duration: 150, yoyo: true, repeat: 5, ease: 'Sine.easeInOut' });
+    b.later(sp, 1800);
+    return 2200;
+  },
+
+  // A dad joke... ba-dum TSS.
+  dad(b) {
+    const s = b.scene;
+    s.tweens.add({ targets: b.avatar.neck, angle: 6, duration: 300, yoyo: true, hold: 800 });
+    s.time.delayedCall(1100, () => {
+      if (b.avatar.ko) return;
+      sfx.rimshot();
+      burst(b, 'BA-DUM TSS!', 0xffd34d, '#2b2b35', -40);
+    });
+    return 2600;
+  },
+
+  // Tosses your parcel over his shoulder. CRASH. "Delivered!"
+  delivery(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    if (b.hand) b.hand.setVisible(false);
+    const from = b.headPoint(120, 0);
+    const box = P.parcel(s).setPosition(from.x, from.y).setDepth(1);
+    const side = a.x < 360 ? 1 : -1;
+    s.tweens.add({ targets: box, x: from.x + side * 220, angle: side * 300, duration: 700, ease: 'Linear' });
+    s.tweens.add({
+      targets: box, y: from.y - 160, duration: 300, ease: 'Quad.easeOut',
+      onComplete: () => s.tweens.add({ targets: box, y: s.floorY + 20, duration: 400, ease: 'Quad.easeIn', onComplete: () => {
+        sfx.thud();
+        sfx.clatter();
+        burst(b, 'DELIVERED!', 0xffffff, '#3aa35b', -40);
+        s.tweens.add({ targets: box, alpha: 0, delay: 900, duration: 300, onComplete: () => box.destroy() });
+      } }),
+    });
+    s.time.delayedCall(1900, () => b.hand && b.hand.setVisible(true));
+    return 2300;
+  },
+
+  // Jangles the keys and slaps a RENT DUE notice on your screen.
+  landlord(b) {
+    if (b.hand) b.scene.tweens.add({ targets: b.hand, angle: 20, duration: 80, yoyo: true, repeat: 5 });
+    flyToScreen(b, P.slip(b.scene, 'RENT DUE!'), 300);
+    return 2400;
+  },
+
+  // Hands you a VIOLATION notice: "Your grass is 2 millimetres too long!"
+  hoa(b) {
+    flyToScreen(b, P.slip(b.scene, 'VIOLATION'), 200);
+    return 2300;
+  },
+
+  // Slops grey mystery meat onto a tray.
+  lunchLady(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    const tray = b.pop(a.upper, s.add.container(0, 0, [P.lunchTray(s)]), 0, -70, 1.4); // a container, so the meat can land on it
+    s.time.delayedCall(450, () => {
+      if (a.ko || !tray.scene) return;
+      const meat = P.mysteryMeat(s).setPosition(30, -220);
+      tray.add(meat);
+      s.tweens.add({ targets: meat, y: -12, duration: 300, ease: 'Bounce.easeOut', onComplete: () => sfx.squelch() });
+      s.tweens.add({ targets: meat, scaleY: 0.8, scaleX: 1.15, delay: 300, duration: 140, yoyo: true, repeat: 3 });
+    });
+    if (b.hand) s.tweens.add({ targets: b.hand, angle: -50, duration: 250, yoyo: true, hold: 200 });
+    b.later(tray, 1900);
+    return 2300;
+  },
+
+  // Holds your essay up to the screen: a giant red F. "See me after class!"
+  english(b) {
+    flyToScreen(b, P.essayF(b.scene), 200, 1.6);
+    return 2400;
+  },
+
+  // POP QUIZ! Three quiz slips land on your screen.
+  math(b) {
+    for (let i = 0; i < 3; i++) {
+      b.scene.time.delayedCall(i * 250, () => !b.avatar.ko && flyToScreen(b, P.slip(b.scene, 'POP QUIZ!'), 0, 1.8, { x: 200 + i * 160, y: 480 + (i % 2) * 140, angle: (i - 1) * 10 }));
+    }
+    return 2600;
+  },
+
+  // DETENTION! "My office. NOW."
+  principal(b) {
+    flyToScreen(b, P.slip(b.scene, 'DETENTION'), 200);
+    return 2300;
+  },
+
+  // Cracks the knuckles, then flexes: "Give me your lunch money!"
+  bully(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    const f1 = b.pop(a.upper, P.fist(s, a.look.skin), -30, -170);
+    const f2 = b.pop(a.upper, P.fist(s, a.look.skin), 30, -170);
+    for (let i = 0; i < 3; i++) {
+      s.time.delayedCall(250 + i * 220, () => {
+        if (a.ko) return;
+        sfx.crack();
+        s.tweens.add({ targets: [f1, f2], scale: 1.15, duration: 60, yoyo: true });
+      });
+    }
+    b.later(f1, 1000);
+    b.later(f2, 1000);
+    s.time.delayedCall(1100, () => {
+      if (a.ko) return;
+      s.tweens.add({ targets: a.upper, scaleX: 1.12, duration: 200, yoyo: true, hold: 500 }); // flex
+      burst(b, 'LUNCH MONEY!', 0xd33a2c, '#ffffff', -60);
+    });
+    return 2400;
+  },
+
+  // Eats your food: "Was this yours?" Slurp.
+  roommate(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    if (b.hand) b.hand.setVisible(false);
+    const cup = b.pop(a.head, P.noodleCup(s), 60, 150, 1.6);
+    s.tweens.add({ targets: cup, y: 120, angle: -20, duration: 200, yoyo: true, repeat: 3, delay: 200 });
+    for (let i = 0; i < 3; i++) s.time.delayedCall(300 + i * 400, () => !a.ko && sfx.squelch());
+    s.time.delayedCall(1500, () => !a.ko && burst(b, 'WAS THIS YOURS?', 0xffe08a, '#2b2b35', -40));
+    s.time.delayedCall(1700, () => b.hand && b.hand.setVisible(true));
+    b.later(cup, 1600);
+    return 2600;
+  },
+
+  // Hair flip, sparkles... and "Sorry, who are you?"
+  crush(b) {
+    const a = b.avatar;
+    const s = b.scene;
+    s.tweens.add({ targets: a.neck, angle: -14, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+    for (let i = 0; i < 6; i++) {
+      const p = b.headPoint(Phaser.Math.Between(-180, 180), Phaser.Math.Between(-220, 40));
+      const st = s.add.star(p.x, p.y, 4, 4, 14, 0xffffff).setStrokeStyle(3, 0xffd34d).setDepth(9).setScale(0);
+      s.tweens.add({ targets: st, scale: 1, angle: 90, duration: 300, delay: i * 90, yoyo: true, hold: 300, onComplete: () => st.destroy() });
+    }
+    s.time.delayedCall(900, () => !a.ko && burst(b, '...WHO ARE YOU?', 0xf2a7b8, '#ffffff', -60));
+    return 2400;
+  },
+
+  // Gossip: OMG, LOL, YUCK pop out of her phone.
+  bff(b) {
+    const s = b.scene;
+    ['OMG', 'LOL', 'YUCK!'].forEach((w, i) => {
+      s.time.delayedCall(i * 400, () => !b.avatar.ko && burst(b, w, [0x9b59b6, 0x3d8fe0, 0xff7aa8][i], '#ffffff', -40 - i * 50, (i - 1) * 160));
+    });
+    return 2400;
+  },
+
+  // Finger to the lips: SHHHHH!
+  librarian(b) {
+    const a = b.avatar;
+    const f = b.pop(a.head, P.fingerHand(b.scene, a.look.skin), 0, 150, 1.3);
+    sfx.shush();
+    burst(b, 'SHHHHH!', 0x3aa35b, '#ffffff', -60);
+    b.later(f, 1500);
+    return 2000;
+  },
+
+  // Taps the board with the pointer: "That's on the exam!"
+  professor(b) {
+    if (b.hand) b.scene.tweens.add({ targets: b.hand, angle: -70, duration: 150, yoyo: true, repeat: 3 });
+    for (let i = 0; i < 4; i++) b.scene.time.delayedCall(150 + i * 300, () => !b.avatar.ko && sfx.click());
+    b.scene.time.delayedCall(800, () => !b.avatar.ko && burst(b, 'ON THE EXAM!', 0x2f5d46, '#f4f4ee', -60));
+    return 2400;
+  },
+
+  // Buzzwords: SYNERGY! CIRCLE BACK! ASAP!
+  manager(b) {
+    const s = b.scene;
+    ['SYNERGY!', 'CIRCLE BACK!', 'ASAP!'].forEach((w, i) => {
+      s.time.delayedCall(i * 450, () => !b.avatar.ko && burst(b, w, 0x555b6e, '#ffd34d', -30 - i * 55, (i - 1) * 150));
+    });
+    return 2500;
+  },
+
+  // A WRITTEN WARNING for your file.
+  hr(b) {
+    flyToScreen(b, P.slip(b.scene, 'WARNING'), 200);
+    return 2300;
+  },
+
+  // YOU: LIGHTS OUT (the room goes dark, they teleport in the dark) or DOOMSCROLL
+  // (phone notifications splat all over your screen). Angry: both.
+  you(b) {
+    const s = b.scene;
+    const a = b.avatar;
+    const angry = s.angry;
+    const which = angry ? 'both' : Math.random() < 0.5 ? 'dark' : 'scroll';
+    let ms = 0;
+    if (which !== 'scroll') {
+      const dark = s.add.rectangle(s.scale.width / 2, s.scale.height / 2, s.scale.width, s.scale.height, 0x0a0a1a, 0).setDepth(20);
+      const t = s.add.text(s.scale.width / 2, 520, 'LIGHTS OUT!', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '64px', color: '#ffd34d', stroke: '#2b2b35', strokeThickness: 10 }).setOrigin(0.5).setDepth(21).setAlpha(0);
+      sfx.click();
+      s.tweens.add({ targets: dark, fillAlpha: 0.9, duration: 200 });
+      s.tweens.add({ targets: t, alpha: 1, duration: 200, yoyo: true, hold: 700 });
+      s.time.delayedCall(1100, () => !a.ko && b.teleportTo(Phaser.Math.Between(200, 520), { keepActing: true }));
+      s.tweens.add({ targets: dark, fillAlpha: 0, delay: 2600, duration: 300, onComplete: () => { dark.destroy(); t.destroy(); } });
+      ms = 3000;
+    }
+    if (which !== 'dark') {
+      const start = ms ? 2900 : 0;
+      const msgs = ['99+ LIKES', 'NEW EMAIL', 'BREAKING NEWS', 'u up?'];
+      msgs.forEach((m, i) => s.time.delayedCall(start + i * 220, () => {
+        if (a.ko) return;
+        sfx.camera();
+        flyToScreen(b, P.notification(s, m), 0, 2.1, { x: 220 + (i % 2) * 280, y: 420 + i * 120, angle: (i % 2 ? 6 : -6) });
+      }));
+      ms = start + 2600;
+    }
+    return ms;
+  },
 };
+
+/** A puff of purple smoke (teleporting). */
+function poof(s, x, y) {
+  for (let i = 0; i < 9; i++) {
+    const c = s.add.circle(x + Phaser.Math.Between(-60, 60), y + Phaser.Math.Between(-120, 160), Phaser.Math.Between(20, 40), 0xb9a7f2, 0.85).setDepth(8);
+    s.tweens.add({ targets: c, scale: 1.8, alpha: 0, y: c.y - 40, duration: Phaser.Math.Between(350, 600), onComplete: () => c.destroy() });
+  }
+}
+
+/** A word bubble that pops up above their head and floats away. dx shifts it sideways. */
+function burst(b, text, color, textColor, dy = -40, dx = 0) {
+  const s = b.scene;
+  const p = b.headPoint(dx, -260 + dy);
+  const w = P.wordBurst(s, text, color, textColor).setPosition(Phaser.Math.Clamp(p.x, 140, 580), Math.max(p.y, 300)).setDepth(12).setScale(0);
+  s.tweens.add({ targets: w, scale: 1, duration: 220, ease: 'Back.easeOut' });
+  s.tweens.add({ targets: w, y: w.y - 50, alpha: 0, delay: 1100, duration: 400, onComplete: () => w.destroy() });
+}
+
+/** A note/slip from their hand flies at your screen, hangs there, then drops away. */
+function flyToScreen(b, obj, delay = 0, size = 2.4, to = null) {
+  const s = b.scene;
+  const a = b.avatar;
+  const hand = a.upper.getWorldTransformMatrix().transformPoint(a.look.bodyWidth / 2 + 14, -80);
+  obj.setDepth(13).setPosition(hand.x, hand.y).setScale(0.4).setAlpha(0);
+  const target = to || { x: s.scale.width / 2, y: 560, angle: -6 };
+  s.time.delayedCall(delay, () => {
+    if (a.ko) return obj.destroy();
+    obj.setAlpha(1);
+    sfx.paperWhoosh(0.4);
+    s.tweens.add({ targets: obj, x: target.x, y: target.y, scale: size, angle: target.angle, duration: 420, ease: 'Back.easeOut' });
+    s.tweens.add({ targets: obj, alpha: 0, y: target.y + 80, delay: 1700, duration: 300, onComplete: () => obj.destroy() });
+  });
+}

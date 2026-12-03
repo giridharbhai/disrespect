@@ -100,8 +100,8 @@ function lump(scene, avatar, local) {
   scene.tweens.add({ targets: g, scale: 0, delay: 3500, duration: 400, onComplete: () => g.destroy() });
 }
 
-/** Bounce up and away, then flop onto the floor and lie there for a bit. */
-function bounceOff(scene, obj, side) {
+/** Bounce up and away, then flop onto the floor and lie there for a bit. (Also used by other items.) */
+export function bounceOff(scene, obj, side) {
   const x1 = obj.x + side * Phaser.Math.Between(90, 160);
   scene.tweens.add({ targets: obj, x: x1, duration: 700, ease: 'Linear' });
   scene.tweens.add({

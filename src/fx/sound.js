@@ -1,5 +1,6 @@
 // Cartoon sound effects, made with the Web Audio API (no sound files needed).
 // Call initSound(scene) once; after that every function here just plays.
+import { settings } from '../save/settings.js';
 
 let ctx = null;
 let master = null;
@@ -23,6 +24,11 @@ export function initSound(scene) {
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 }
 
+/** The shared audio pieces (for music.js), or null before initSound. */
+export function audio() {
+  return master ? { ctx, master, noiseBuffer } : null;
+}
+
 function unlockAudio() {
   if (ctx.state === 'running') return;
   ctx.resume();
@@ -34,7 +40,7 @@ function unlockAudio() {
 }
 
 function ready() {
-  return ctx && ctx.state === 'running';
+  return settings.sound && ctx && ctx.state === 'running'; // Sound effects off in settings: play nothing
 }
 
 /** Gain envelope: quick (or slow) rise, then fade out. */
@@ -246,6 +252,84 @@ export const sfx = {
       const last = i === notes.length - 1;
       tone('sawtooth', f, f * 0.97, last ? 0.9 : 0.32, 0.18, { delay: i * 0.38, attack: 0.04 });
       tone('sine', f / 2, (f / 2) * 0.97, last ? 0.9 : 0.32, 0.3, { delay: i * 0.38, attack: 0.04 });
+    });
+  },
+  /** Slipper: a sharp flat THWACK. */
+  slap() {
+    if (!ready()) return;
+    noise('highpass', 2500, 900, 0.09, 0.9, { attack: 0.002 });
+    noise('bandpass', 1200, 500, 0.14, 0.5, { attack: 0.002, q: 2 });
+    tone('sine', 220, 90, 0.08, 0.35);
+  },
+  /** Paper unrolling: a soft crinkly rustle. */
+  rustle(dur = 0.5) {
+    if (!ready()) return;
+    for (let i = 0; i < 5; i++) noise('bandpass', 3500, 2000, 0.08, 0.25, { delay: (i * dur) / 5, q: 1.5 });
+  },
+  /** A small plastic clatter (remote, batteries). */
+  clatter() {
+    if (!ready()) return;
+    for (let i = 0; i < 3; i++) tone('square', 1400 - i * 250, 900 - i * 150, 0.04, 0.08, { delay: i * 0.07 });
+  },
+  /** Dodgeball: a rubbery BOING. */
+  boing() {
+    if (!ready()) return;
+    tone('sine', 180, 520, 0.12, 0.6, { attack: 0.003 });
+    tone('triangle', 520, 260, 0.35, 0.3, { delay: 0.1 });
+  },
+  /** A little dry cough (chalk dust). */
+  cough() {
+    if (!ready()) return;
+    for (let i = 0; i < 2; i++) noise('bandpass', 900, 400, 0.12, 0.5, { delay: i * 0.22, attack: 0.005, q: 3 });
+  },
+  /** One thump of loud music: kick drum + a note. */
+  beat() {
+    if (!ready()) return;
+    tone('sine', 150, 45, 0.18, 0.8);
+    tone('square', [330, 392, 440, 523][Math.floor(Math.random() * 4)], 330, 0.12, 0.1, { delay: 0.05 });
+  },
+  /** Ba-dum TSS (after a dad joke). */
+  rimshot() {
+    if (!ready()) return;
+    tone('sine', 200, 120, 0.12, 0.6);
+    tone('sine', 160, 90, 0.14, 0.6, { delay: 0.16 });
+    noise('highpass', 6000, 3000, 0.5, 0.35, { delay: 0.34 });
+  },
+  /** SHHHH! */
+  shush() {
+    if (!ready()) return;
+    noise('highpass', 3000, 2500, 0.9, 0.5, { attack: 0.08 });
+  },
+  /** Phone camera shutter. */
+  camera() {
+    if (!ready()) return;
+    noise('bandpass', 4000, 2000, 0.05, 0.6, { q: 2 });
+    noise('bandpass', 3000, 1500, 0.05, 0.5, { delay: 0.08, q: 2 });
+  },
+  /** Knuckle crack. */
+  crack() {
+    if (!ready()) return;
+    noise('highpass', 2500, 1500, 0.03, 0.8, { attack: 0.001 });
+  },
+  /** Glass / screen cracking. */
+  shatter() {
+    if (!ready()) return;
+    noise('highpass', 5000, 2500, 0.35, 0.6, { attack: 0.001 });
+    for (let i = 0; i < 4; i++) tone('triangle', 2400 + i * 700, 1800 + i * 500, 0.06, 0.15, { delay: 0.03 + i * 0.05 });
+  },
+  /** Hot! Hiss of steam. */
+  sizzle() {
+    if (!ready()) return;
+    noise('highpass', 7000, 5000, 0.7, 0.25, { attack: 0.02 });
+  },
+  /** Victory fanfare: ta-ta-ta-taaa! (path complete) */
+  cheer() {
+    if (!ready()) return;
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((f, i) => {
+      const last = i === notes.length - 1;
+      tone('square', f, f, last ? 0.7 : 0.14, 0.12, { delay: i * 0.15, attack: 0.01 });
+      tone('triangle', f, f, last ? 0.7 : 0.14, 0.25, { delay: i * 0.15, attack: 0.01 });
     });
   },
   click() {

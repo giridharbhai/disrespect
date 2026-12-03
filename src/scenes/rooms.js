@@ -2,6 +2,8 @@
 // with wall and floor running past the edges so a scaled-down copy (creator) still fills the screen.
 // Decorations stay near the sides and up high, so the person in the middle stays clear.
 
+import { MORE_ROOMS } from './morerooms.js';
+
 const OUTLINE = 0x2b2b35;
 const W = 720;
 export const FLOOR_Y = 1280 * 0.78;
@@ -14,12 +16,35 @@ export const ROOMS = [
   { value: 'yard', label: 'Front yard' },
   { value: 'cafe', label: 'Cafe' },
   { value: 'shop', label: 'Shop' },
+  { value: 'bedroom', label: 'Bedroom' },
+  { value: 'kitchen', label: 'Kitchen' },
+  { value: 'garage', label: 'Garage' },
+  { value: 'porch', label: 'Porch' },
+  { value: 'doorstep', label: 'Front door' },
+  { value: 'hallway', label: 'Hallway' },
+  { value: 'street', label: 'Street' },
+  { value: 'cafeteria', label: 'Cafeteria' },
+  { value: 'englishClass', label: 'English class' },
+  { value: 'mathClass', label: 'Math class' },
+  { value: 'principal', label: "Principal's office" },
+  { value: 'playground', label: 'Playground' },
+  { value: 'dorm', label: 'Dorm room' },
+  { value: 'quad', label: 'Campus lawn' },
+  { value: 'library', label: 'Library' },
+  { value: 'lecture', label: 'Lecture hall' },
+  { value: 'meeting', label: 'Meeting room' },
+  { value: 'ceo', label: "CEO's office" },
+  { value: 'night', label: 'Bedroom at 3 a.m.' },
 ];
 
 /** The room that fits each type, used when the room is "Auto". */
 const BY_TYPE = {
   boss: 'office', colleague: 'office', teacher: 'classroom', parent: 'home', sibling: 'home',
-  grandparent: 'home', neighbor: 'yard', friend: 'cafe', ex: 'cafe', customer: 'shop', karen: 'shop',
+  grandparent: 'porch', neighbor: 'yard', noisy: 'yard',
+  // Paths mode people
+  sister: 'bedroom', mom: 'kitchen', dad: 'garage', delivery: 'doorstep', landlord: 'hallway', hoa: 'street',
+  lunchLady: 'cafeteria', english: 'englishClass', math: 'mathClass', principal: 'principal', bully: 'playground',
+  roommate: 'dorm', crush: 'quad', bff: 'cafe', librarian: 'library', professor: 'lecture', manager: 'meeting', hr: 'office', you: 'night', friend: 'cafe', ex: 'cafe', customer: 'shop', karen: 'shop',
 };
 
 export function roomFor(look) {
@@ -73,6 +98,9 @@ export function drawRoom(scene, key) {
 }
 
 const ROOM_DRAW = {
+  englishClass: (a) => ROOM_DRAW.classroom(a, 'english'),
+  mathClass: (a) => ROOM_DRAW.classroom(a, 'math'),
+
   office({ g, wall, floor, rect, text, clock, window }) {
     wall(0xdfe6ee);
     floor(0x7b8794, 0x55606b);
@@ -94,15 +122,31 @@ const ROOM_DRAW = {
     rect(0xe8edf2, 30, 730, 90, 270, 8);
   },
 
-  classroom({ g, wall, floor, rect, text, clock }) {
+  classroom(a, board = 'plain') {
+    const { g, wall, floor, rect, text, clock } = a;
     wall(0xf4e7c8);
     floor(0xb07a4a, 0x7d5230);
     // chalkboard behind the head
     rect(0x7a5230, 60, 260, 600, 330, 10);
     rect(0x2f5d46, 76, 276, 568, 298, 4, 0);
-    text(170, 330, '2+2=5', 38, '#f4f4ee', 'Comic Sans MS, cursive');
-    text(560, 330, 'A B C', 34, '#f4f4ee', 'Comic Sans MS, cursive');
-    text(560, 530, 'NO GUM!', 30, '#f4f4ee', 'Comic Sans MS, cursive');
+    const chalk = (x, y, t, size) => text(x, y, t, size, '#f4f4ee', 'Comic Sans MS, cursive');
+    if (board === 'english') {
+      chalk(190, 320, 'SHAKESPEARE', 32);
+      chalk(170, 380, 'to be or', 26);
+      chalk(170, 415, 'not to be?', 26);
+      chalk(560, 330, 'their / there', 24);
+      chalk(560, 365, "/ they're", 24);
+      chalk(560, 530, 'NO TXT SPK!', 28);
+    } else if (board === 'math') {
+      chalk(180, 320, 'x² + y² = ?', 34);
+      chalk(170, 390, 'π = 3.14...', 28);
+      chalk(560, 320, '7 × 8 = 56', 30);
+      chalk(560, 530, 'POP QUIZ!', 30);
+    } else {
+      chalk(170, 330, '2+2=5', 38);
+      chalk(560, 330, 'A B C', 34);
+      chalk(560, 530, 'NO GUM!', 30);
+    }
     clock(640, 640);
     // a student desk at each side
     for (const x of [-10, 600]) {
@@ -236,3 +280,5 @@ const ROOM_DRAW = {
     text(360, 350, 'NO REFUNDS', 22, '#d33a2c');
   },
 };
+
+Object.assign(ROOM_DRAW, MORE_ROOMS); // the Paths mode rooms

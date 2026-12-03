@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { startMusic } from '../fx/music.js';
 import { Avatar } from '../avatar/Avatar.js';
 import { CHOICES, getPath, setPath, randomLook, normalizeLook, withStarterLook } from '../avatar/look.js';
 import { TYPES, PACKS, titleFor } from '../avatar/lines.js';
@@ -70,6 +71,7 @@ export class CreatorScene extends Phaser.Scene {
   create(data = {}) {
     const { width, height } = this.scale;
     initSound(this);
+    startMusic(); // menu screens have music (Settings > Music)
     this.id = data.id || null;
     // A new person starts random, and with the "who are they?" panel open.
     this.look = normalizeLook(data.look || withStarterLook(randomLook({ name: NO_NAME }), 'boss', 'male'));

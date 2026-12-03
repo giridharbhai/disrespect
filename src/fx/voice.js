@@ -1,6 +1,7 @@
 // The avatar's speaking voice, using the device's built-in text-to-speech.
 // Browser: Web Speech API. (The Android/iOS app will need a text-to-speech
 // plugin, because app web views don't include this API. Added in step 8.)
+import { settings } from '../save/settings.js';
 
 // ---- Tuning knobs ----
 // Keep these near 1: bending pitch or speed far from normal makes voices sound robotic.
@@ -89,6 +90,7 @@ if (synth) {
 const SAY_AS = [
   [/\bna\b/gi, 'nah'],
   [/\bnyeh\b/gi, 'nyeah'],
+  [/\bomg\b/gi, 'oh my god'],
 ];
 
 /**
@@ -104,9 +106,12 @@ export function forSpeech(text) {
   return t;
 }
 
+/** True once a line has been spoken this visit (phones then allow speech without a tap). */
+export let speechUnlocked = false;
+
 /** Say a line out loud, cutting off whatever he was saying before. */
 export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate = 0 } = {}) {
-  if (!synth) return;
+  if (!synth || !settings.speech) return; // Speech off in settings: bubbles only
   const id = ++latest;
   const busy = synth.speaking || synth.pending;
   if (busy) synth.cancel();
@@ -157,6 +162,7 @@ export function speak(text, { useVoice = true, gender = 'male', pitch = 0, rate 
   // After a cancel, Android needs a moment before it accepts a new line.
   if (busy) setTimeout(() => synth.speak(u), CANCEL_GAP);
   else synth.speak(u);
+  speechUnlocked = true;
   diag({ v, event: 'sent' });
 }
 

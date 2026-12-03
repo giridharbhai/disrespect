@@ -17,10 +17,10 @@ export class HealthBar {
 
     this.c = scene.add.container(x, y).setDepth(8);
     const label = scene.add
-      .text(-W / 2, -H / 2 - 6, name, { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35' })
+      .text(-W / 2, -H / 2 - 6, name, { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35', stroke: '#ffffff', strokeThickness: 6 })
       .setOrigin(0, 1);
     this.pct = scene.add
-      .text(W / 2, -H / 2 - 6, '100%', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35' })
+      .text(W / 2, -H / 2 - 6, '100%', { fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '26px', color: '#2b2b35', stroke: '#ffffff', strokeThickness: 6 })
       .setOrigin(1, 1);
     this.bg = scene.add.graphics();
     this.bg.fillStyle(0xffffff, 0.8);
